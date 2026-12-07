@@ -15,3 +15,8 @@ sitio-vivo.jpg
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# El adjunto de la presentacion: 4,3 MB con las fotos en base64. Se genera
+# con `node bin/armar-presentacion.mjs` desde `sitio/presentacion.html`, que
+# es la fuente. Versionarlo seria guardar el mismo contenido dos veces.
+presentacion-un-archivo.html

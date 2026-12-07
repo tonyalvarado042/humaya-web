@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="humaya-version" content="1.7.11">
+<title>HUMAYA · Diez villas al pie del Volcán Arenal</title>
+<meta name="description" content="Diez villas al pie del Volcán Arenal. Un lugar para dejar de correr y volver a lo esencial. La Fortuna, Costa Rica. Apertura diciembre 2026.">
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     HUMAYA · la presentación que el equipo le manda a quien pregunta
+     Octubre 2026
+
+     Tony: «ocupo que el equipo vea las reservas de Humaya y haya una manera
+     fácil de responder enviando un pdf bien bonito o un link […] con galería
+     de fotos renders […] texto del concepto wellness, algo que llame la
+     atención». Y después: «ve armando el pdf brutal, que se vea como el mejor
+     hotel del mundo».
+
+     ── POR QUE UN HTML Y NO UN PDF ──────────────────────────────────────
+     Porque hace las dos cosas, y el PDF solo hace una.
+
+     · Como LINK: abre en el teléfono en un segundo, no pesa 20 MB en el
+       correo, no cae en spam por el adjunto, y se puede corregir un precio
+       sin volver a mandárselo a nadie.
+     · Como PDF: `Ctrl+P → Guardar como PDF` y sale igual, A4, con los
+       cortes de página puestos a mano acá abajo. Para quien lo pide adjunto.
+
+     Un PDF nativo habría sido un archivo que nadie puede arreglar.
+
+     ── DE DONDE SALE CADA COSA ──────────────────────────────────────────
+     Ni el texto ni las fotos son inventados: todo sale de `index.html` de
+     este mismo repo —el concepto, los cinco pilares, las especificaciones de
+     las villas— y de `assets/img/`. Si el sitio cambia su promesa, esto hay
+     que cambiarlo con él; son dos lugares a propósito, porque el sitio
+     persuade a un desconocido y esto le contesta a alguien que ya preguntó.
+
+     ⚠️ NO PONER PRECIOS ACA. Cambian por temporada y por largo de estadía, y
+     un número viejo en un documento que ya se mandó es peor que no tenerlo.
+     El precio lo pone la persona del equipo en el correo.
+     ═══════════════════════════════════════════════════════════════════════ -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+  /* La paleta es la del sitio, no una parecida. */
+  :root{
+    --tinta:#0A0A0A; --tinta-2:#111110; --tinta-3:#161614;
+    --crema:#F4F1EA; --crema-2:#E7E2D6;
+    --oro:#C8AD85; --oro-claro:#DCC9AA; --oro-hondo:#9E855F;
+    --durazno:#E0A08A;
+    --display:"Jost",-apple-system,Helvetica,Arial,sans-serif;
+    --texto:"Inter",-apple-system,Helvetica,Arial,sans-serif;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--tinta); color:var(--crema);
+    font-family:var(--texto); font-weight:300;
+    -webkit-font-smoothing:antialiased;
+  }
+  img{display:block;width:100%;height:100%;object-fit:cover}
+
+  /* ── Una hoja ──────────────────────────────────────────────────────────
+     En pantalla es una sección que ocupa todo el alto. En papel es una
+     página A4 exacta. Las dos cosas con el mismo marcado. */
+  .hoja{
+    position:relative; width:100%; max-width:860px; margin:0 auto;
+    min-height:100vh; display:flex; flex-direction:column; justify-content:center;
+    padding:72px 56px; overflow:hidden;
+  }
+  .hoja + .hoja{border-top:1px solid rgba(200,173,133,.16)}
+
+  .kicker{
+    font-family:var(--display); font-weight:400; font-size:11px;
+    letter-spacing:.34em; text-transform:uppercase; color:var(--oro);
+    margin:0 0 22px;
+  }
+  h1,h2,h3{font-family:var(--display); font-weight:200; margin:0; color:var(--crema)}
+  h1{font-size:clamp(44px,7vw,76px); line-height:1.02; letter-spacing:-.015em}
+  h2{font-size:clamp(30px,4.4vw,46px); line-height:1.12; letter-spacing:-.01em}
+  h3{font-size:19px; font-weight:400; line-height:1.3}
+  p{font-size:15.5px; line-height:1.85; color:rgba(244,241,234,.80); margin:0 0 16px; max-width:60ch}
+  .grande{font-size:18px; line-height:1.8; color:rgba(244,241,234,.92)}
+  .oro{color:var(--oro)}
+
+  /* ── Portada ─────────────────────────────────────────────────────────── */
+  .portada{
+    min-height:100vh; padding:0; justify-content:flex-end;
+    background:var(--tinta);
+  }
+  .portada .fondo{position:absolute; inset:0; z-index:0}
+  .portada .fondo::after{
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(180deg,rgba(10,10,10,.34) 0%,rgba(10,10,10,.12) 38%,rgba(10,10,10,.92) 88%);
+  }
+  .portada .encima{position:relative; z-index:1; padding:56px}
+  .portada .marca{width:232px; max-width:62%; height:auto; margin-bottom:34px}
+  .portada h1{color:#fff}
+  .portada .promesa{
+    font-family:var(--display); font-weight:300; font-size:clamp(17px,2.3vw,22px);
+    line-height:1.5; color:rgba(255,255,255,.90); margin:20px 0 0; max-width:30ch;
+  }
+  .sello{
+    display:flex; gap:26px; flex-wrap:wrap; align-items:baseline;
+    margin-top:38px; padding-top:22px; border-top:1px solid rgba(255,255,255,.22);
+  }
+  .sello b{font-family:var(--display); font-weight:300; font-size:12px; letter-spacing:.26em;
+           text-transform:uppercase; color:var(--oro-claro)}
+
+  /* ── Cifras ──────────────────────────────────────────────────────────── */
+  .cifras{display:flex; gap:48px; flex-wrap:wrap; margin:38px 0 0}
+  .cifra .n{font-family:var(--display); font-weight:200; font-size:52px; line-height:1; color:var(--oro)}
+  .cifra .q{font-size:12px; letter-spacing:.18em; text-transform:uppercase;
+            color:rgba(244,241,234,.58); margin-top:9px}
+
+  /* ── Los cinco pilares ───────────────────────────────────────────────── */
+  .pilares{display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:1px;
+           background:rgba(200,173,133,.20); margin-top:34px}
+  .pilar{background:var(--tinta-2); padding:26px 22px}
+  .pilar .num{font-family:var(--display); font-size:11px; letter-spacing:.24em; color:var(--oro-hondo)}
+  .pilar h3{margin:10px 0 9px; color:var(--oro-claro)}
+  .pilar p{font-size:13.5px; line-height:1.7; margin:0}
+
+  /* ── Galerías ────────────────────────────────────────────────────────── */
+  .ancha{position:relative; height:min(58vh,520px); margin:0 -56px}
+  .mosaico{display:grid; gap:10px; margin-top:28px}
+  .m-3{grid-template-columns:repeat(3,1fr); grid-auto-rows:190px}
+  .m-2{grid-template-columns:repeat(2,1fr); grid-auto-rows:240px}
+  .pie-foto{font-size:11px; letter-spacing:.2em; text-transform:uppercase;
+            color:rgba(244,241,234,.45); margin-top:12px}
+
+  /* ── Listas de especificaciones ──────────────────────────────────────── */
+  .specs{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+         gap:0 30px; margin:26px 0 0; padding:0; list-style:none}
+  .specs li{
+    font-size:14.5px; color:rgba(244,241,234,.86);
+    padding:13px 0; border-bottom:1px solid rgba(200,173,133,.17);
+  }
+  .specs li::before{content:"—"; color:var(--oro); margin-right:11px}
+
+  /* ── Experiencias ────────────────────────────────────────────────────── */
+  .exps{margin:30px 0 0; padding:0; list-style:none}
+  .exp{display:flex; gap:22px; padding:19px 0; border-bottom:1px solid rgba(200,173,133,.17)}
+  .exp .n{font-family:var(--display); font-size:12px; letter-spacing:.2em;
+          color:var(--oro-hondo); padding-top:5px; min-width:30px}
+  .exp h3{margin:0 0 5px; font-size:17px}
+  .exp p{margin:0; font-size:13.5px; line-height:1.7}
+
+  /* ── Cierre ──────────────────────────────────────────────────────────── */
+  .cierre{background:var(--crema); color:var(--tinta)}
+  .cierre h2,.cierre h3{color:var(--tinta)}
+  .cierre p{color:rgba(10,10,10,.72)}
+  .cierre .kicker{color:var(--oro-hondo)}
+  .cierre .marca{width:176px; height:auto; margin-bottom:30px}
+  .botones{display:flex; gap:13px; flex-wrap:wrap; margin-top:30px}
+  .boton{
+    font-family:var(--display); font-weight:400; font-size:13.5px; letter-spacing:.14em;
+    text-transform:uppercase; text-decoration:none; padding:16px 30px;
+    background:var(--tinta); color:var(--crema); border:1px solid var(--tinta);
+  }
+  .boton.claro{background:transparent; color:var(--tinta)}
+  .datos{margin-top:36px; padding-top:22px; border-top:1px solid rgba(10,10,10,.17);
+         font-size:13px; line-height:1.9; color:rgba(10,10,10,.66)}
+  .datos a{color:var(--oro-hondo)}
+
+  /* ── Teléfono ────────────────────────────────────────────────────────── */
+  @media (max-width:640px){
+    .hoja{padding:54px 22px; min-height:auto}
+    .portada{min-height:92vh}
+    .portada .encima{padding:28px 22px}
+    .ancha{margin:0 -22px; height:46vh}
+    .m-3{grid-template-columns:repeat(2,1fr); grid-auto-rows:150px}
+    .m-2{grid-template-columns:1fr; grid-auto-rows:220px}
+    .cifras{gap:30px}
+  }
+
+  /* ── PAPEL ───────────────────────────────────────────────────────────────
+     Ctrl+P → Guardar como PDF y sale A4, una hoja por sección.
+
+     ⚠️ `print-color-adjust:exact` NO es opcional: sin eso el navegador
+     "ahorra tinta" y manda el fondo oscuro a blanco, con lo que el texto
+     crema queda invisible sobre blanco. El documento sale en blanco y nadie
+     entiende por qué. */
+  @page{size:A4; margin:0}
+  @media print{
+    html,body{background:var(--tinta) !important}
+    body{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+    .hoja{
+      min-height:auto; height:297mm; width:210mm; max-width:none;
+      margin:0; padding:20mm 18mm; page-break-after:always; break-after:page;
+      display:flex; justify-content:center;
+    }
+    .hoja:last-child{page-break-after:auto; break-after:auto}
+    .hoja + .hoja{border-top:0}
+    .portada{padding:0; justify-content:flex-end}
+    .portada .encima{padding:18mm}
+    .ancha{margin:0 -18mm; height:105mm}
+    .m-3{grid-auto-rows:52mm} .m-2{grid-auto-rows:66mm}
+    .solo-pantalla{display:none !important}
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ 1 · PORTADA ══════════════════════════════════════════════════════ -->
+<section class="hoja portada">
+  <div class="fondo"><img src="assets/img/vol-hero.jpg" alt="El Volcán Arenal al amanecer, visto desde Humaya"></div>
+  <div class="encima">
+    <img class="marca" src="assets/img/wordmark-white.png" alt="HUMAYA">
+    <h1>Become<br>More Human</h1>
+    <p class="promesa">Diez villas al pie del Volcán Arenal. Un lugar para dejar de correr y volver a lo esencial.</p>
+    <div class="sello">
+      <b>La Fortuna · Costa Rica</b>
+      <b>Apertura diciembre 2026</b>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 2 · EL CONCEPTO ═════════════════════════════════════════════════ -->
+<section class="hoja">
+  <p class="kicker">El concepto</p>
+  <h2>Un lugar para llegar a ser<br>quien fuiste creado para ser.</h2>
+  <p class="grande" style="margin-top:26px">
+    Humaya no es un hotel más en La Fortuna. Es una pausa deliberada:
+    arquitectura que desaparece dentro del bosque, silencio de verdad, y todo
+    lo que el cuerpo y la cabeza necesitan para volver a arrancar.
+  </p>
+  <p>
+    Al frente, el Volcán Arenal. Alrededor, el verde que solo existe aquí.
+    Adentro, diez villas pensadas para una sola cosa: que te vayás distinto de
+    como llegaste.
+  </p>
+
+  <div class="cifras">
+    <div class="cifra"><div class="n">10</div><div class="q">Villas independientes</div></div>
+    <div class="cifra"><div class="n">1</div><div class="q">Volcán al frente</div></div>
+    <div class="cifra"><div class="n">Nov<span style="font-size:26px"> 26</span></div><div class="q">Apertura</div></div>
+  </div>
+
+  <div class="mosaico m-2" style="margin-top:34px">
+    <img src="assets/img/villa-wide.jpg" alt="Villa vista desde el pasto, al atardecer">
+    <img src="assets/img/int-living.jpg" alt="Sala de una villa, concreto pulido y madera clara">
+  </div>
+</section>
+
+<!-- ══ 3 · LOS CINCO PILARES ═══════════════════════════════════════════ -->
+<section class="hoja">
+  <p class="kicker">Los cinco pilares</p>
+  <h2>Cinco maneras<br>de volver a vos.</h2>
+  <p style="margin-top:22px">
+    Todo lo que pasa en Humaya cae en una de estas cinco. Nada sobra, nada es decorado.
+  </p>
+
+  <div class="pilares">
+    <div class="pilar">
+      <div class="num">01</div><h3>Move</h3>
+      <p>Senderos, montaña y bicicleta. El cuerpo primero, siempre.</p>
+    </div>
+    <div class="pilar">
+      <div class="num">02</div><h3>Nourish</h3>
+      <p>Cocina de origen, agua termal y descanso profundo.</p>
+    </div>
+    <div class="pilar">
+      <div class="num">03</div><h3>Connect</h3>
+      <p>Con la gente, con el bosque, con vos mismo.</p>
+    </div>
+    <div class="pilar">
+      <div class="num">04</div><h3>Create</h3>
+      <p>Espacio, silencio y fibra para trabajar y crear de verdad.</p>
+    </div>
+    <div class="pilar">
+      <div class="num">05</div><h3>Believe</h3>
+      <p>Un lugar para hacerse otra vez las preguntas grandes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 4 · LAS VILLAS ══════════════════════════════════════════════════ -->
+<section class="hoja">
+  <p class="kicker">Las villas</p>
+  <h2>Diez villas. Cero ruido.</h2>
+  <p style="margin-top:22px">
+    Cada villa es una pieza independiente: techo a dos aguas, fachada de metal
+    perforado que filtra la luz sin cerrar la vista, y una terraza de madera
+    que se mete en el pasto. Adentro, concreto pulido, madera clara y luz por
+    todos lados.
+  </p>
+
+  <div class="ancha" style="margin-top:26px">
+    <img src="assets/img/villa-01.jpg" alt="Fachada de una villa, metal perforado y madera">
+  </div>
+
+  <ul class="specs">
+    <li>Terraza privada</li>
+    <li>Cocina equipada</li>
+    <li>Sala de estar</li>
+    <li>Baño privado</li>
+    <li>Doble altura</li>
+    <li>Vista al bosque</li>
+  </ul>
+</section>
+
+<!-- ══ 5 · ADENTRO ═════════════════════════════════════════════════════ -->
+<section class="hoja">
+  <p class="kicker">Adentro</p>
+  <h2>Concreto, madera y luz.</h2>
+  <div class="mosaico m-2" style="margin-top:26px">
+    <img src="assets/img/int-bedroom.jpg" alt="Dormitorio con vista al bosque">
+    <img src="assets/img/int-dining.jpg" alt="Comedor de la villa">
+  </div>
+  <div class="mosaico m-3">
+    <img src="assets/img/villa-02.jpg" alt="Villa entre el bosque">
+    <img src="assets/img/villa-03.jpg" alt="Terraza de madera">
+    <img src="assets/img/villa-04.jpg" alt="Detalle de la fachada">
+  </div>
+  <p class="pie-foto">Villa · interiores y terraza</p>
+</section>
+
+<!-- ══ 6 · EL LUGAR ════════════════════════════════════════════════════ -->
+<section class="hoja">
+  <p class="kicker">Arenal · La Fortuna</p>
+  <h2>Al pie del volcán.</h2>
+  <p style="margin-top:22px">
+    La Fortuna de San Carlos. El Volcán Arenal al frente, aguas termales cerca,
+    y el bosque lluvioso arrancando justo donde termina la propiedad. Uno de
+    los destinos más buscados de Costa Rica — y aun así, silencio.
+  </p>
+
+  <div class="ancha" style="margin-top:24px">
+    <img src="assets/img/vol-aereo.jpg" alt="Vista aérea del Arenal y el bosque">
+  </div>
+
+  <ul class="specs" style="margin-top:22px">
+    <li>Volcán Arenal · a la vista</li>
+    <li>La Fortuna · San Carlos, Alajuela</li>
+    <li>Bosque lluvioso · alrededor</li>
+    <li>Aguas termales · cerca</li>
+  </ul>
+</section>
+
+<!-- ══ 7 · QUE HAY PARA HACER ══════════════════════════════════════════ -->
+<section class="hoja">
+  <p class="kicker">Experiencias</p>
+  <h2>Lo que hay para hacer.</h2>
+  <p style="margin-top:22px">
+    Salís de la villa y ya estás adentro. No hay traslado, no hay fila, no hay pretexto.
+  </p>
+
+  <div class="mosaico m-3" style="margin-top:24px">
+    <img src="assets/img/termales.jpg" alt="Aguas termales de la zona">
+    <img src="assets/img/vol-arenal.jpg" alt="El Volcán Arenal">
+    <img src="assets/img/_extra/life-jungle.jpg" alt="Bosque lluvioso">
+  </div>
+
+  <ul class="exps">
+    <li class="exp">
+      <div class="n">01</div>
+      <div><h3>Montaña y bicicleta</h3>
+      <p>Rutas de tierra y trail que arrancan en la puerta. Con bici o con la tuya.</p></div>
+    </li>
+    <li class="exp">
+      <div class="n">02</div>
+      <div><h3>Senderos y cataratas</h3>
+      <p>Bosque lluvioso, ríos y las caídas de agua de la zona.</p></div>
+    </li>
+    <li class="exp">
+      <div class="n">03</div>
+      <div><h3>Agua termal</h3>
+      <p>Las termales de La Fortuna, a minutos de la propiedad.</p></div>
+    </li>
+  </ul>
+</section>
+
+<!-- ══ 8 · CIERRE ══════════════════════════════════════════════════════ -->
+<section class="hoja cierre">
+  <img class="marca" src="assets/img/wordmark-ink.png" alt="HUMAYA">
+  <p class="kicker">Apertura diciembre 2026</p>
+  <h2>Hablemos de tus fechas.</h2>
+  <p style="margin-top:20px">
+    Abrimos en diciembre de 2026 y las primeras reservas salen primero para
+    quienes ya preguntaron. Contanos cuándo querés venir y cuántos son, y te
+    armamos la estadía.
+  </p>
+
+  <div class="botones">
+    <a class="boton" href="https://stayhumaya.com">stayhumaya.com</a>
+    <a class="boton claro" href="mailto:reservations@stayhumaya.com">Escribirnos</a>
+  </div>
+
+  <div class="datos">
+    HUMAYA · La Fortuna de San Carlos, Alajuela, Costa Rica<br>
+    <a href="https://stayhumaya.com">stayhumaya.com</a> ·
+    <a href="mailto:reservations@stayhumaya.com">reservations@stayhumaya.com</a>
+  </div>
+
+  <p class="solo-pantalla" style="margin-top:30px;font-size:12px;color:rgba(10,10,10,.5)">
+    Para mandarlo adjunto: Ctrl+P (o Cmd+P) → Guardar como PDF. Sale en A4, una hoja por sección.
+  </p>
+</section>
+
+</body>
+</html>
