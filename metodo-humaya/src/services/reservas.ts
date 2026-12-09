@@ -127,3 +127,41 @@ export function resumirReservas(reservas: Reserva[], hoy: string): ResumenReserv
     primeraLlegada: siguientes[0] ?? null,
   };
 }
+
+/**
+ * Una reserva sola, la que se está mirando.
+ *
+ * `maybeSingle` y no `single`: una reserva que no existe —o que es de otro
+ * hotel, que para esta pantalla es lo mismo— devuelve null, no un error. La
+ * pantalla lo dice con palabras en vez de romperse.
+ */
+export async function getReserva(reservaId: string): Promise<Reserva | null> {
+  const db = await cliente();
+  const { data, error } = await db
+    .from('humaya_llegadas')
+    .select('*')
+    .eq('negocio_id', elNegocio())
+    .eq('reserva_id', reservaId)
+    .maybeSingle();
+
+  if (error) throw new Error(`reservas_${error.code ?? 'error'}`);
+  return data ? aReserva(data as FilaLlegada) : null;
+}
+
+/**
+ * Si un correo es el alias que pone la OTA y no la dirección de la persona.
+ *
+ * Booking y Expedia no entregan el correo del huésped: entregan un buzón que
+ * reenvía mientras la reserva está viva. Sirve para escribirle hoy; no sirve
+ * para tenerlo como cliente, y caduca. Medido el 8 de diciembre de 2026: 51
+ * de las reservas activas traían uno de estos y ninguna traía el de verdad.
+ *
+ * Airbnb no manda ni alias: esas llegan con el correo en null.
+ */
+const DOMINIOS_DE_OTA = ['guest.booking.com', 'expediapartnercentral.com', 'airbnb.com'];
+
+export function esAliasDeOta(email: string | null): boolean {
+  if (!email) return false;
+  const dominio = email.toLowerCase().split('@')[1] ?? '';
+  return DOMINIOS_DE_OTA.some((malo) => dominio === malo || dominio.endsWith(`.${malo}`));
+}

@@ -38,7 +38,7 @@ export interface GuestsTextos {
   vacioCuerpo: string;
   cargando: string;
 
-  sinFichaPorQue: string;
+  paraQueEntrevista: string;
 }
 
 export const guestsCopy: Record<'es' | 'en', GuestsTextos> = {
@@ -73,8 +73,8 @@ export const guestsCopy: Record<'es' | 'en', GuestsTextos> = {
     vacioCuerpo: 'Esto sale de las reservas reales de Cloudbeds, no de la demo.',
     cargando: 'los huéspedes',
 
-    sinFichaPorQue:
-      'La ficha del huésped —alergias, entrevista, celebraciones— todavía solo existe para las dos estadías de la demo. Para una reserva real de Cloudbeds no hay nada que abrir, y por eso no se ofrece el botón.',
+    paraQueEntrevista:
+      'Tocá un nombre para abrir su entrevista: ahí se guarda el correo que te pase por el chat de la OTA y lo que vaya contestando, para que quien lo reciba lo tenga a mano.',
   },
   en: {
     title: 'Guests',
@@ -107,7 +107,7 @@ export const guestsCopy: Record<'es' | 'en', GuestsTextos> = {
     vacioCuerpo: 'This comes from the real Cloudbeds bookings, not from the demo.',
     cargando: 'guests',
 
-    sinFichaPorQue:
-      'The guest profile — allergies, interview, celebrations — still only exists for the two demo stays. There is nothing to open for a real Cloudbeds booking, which is why the button is not offered.',
+    paraQueEntrevista:
+      'Tap a name to open their interview: that is where you save the email they send you in the OTA chat and whatever they answer, so whoever greets them has it at hand.',
   },
 };

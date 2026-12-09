@@ -14,6 +14,7 @@ import {
 import type { TemaBase } from '@/services/conciergeBase';
 import { useIdiomaRecepcion } from '../puerta/contexto';
 import { botCopy } from './copyBot';
+import { PreguntasEntrevista } from './PreguntasEntrevista';
 import { RespuestasGuardadas } from './RespuestasGuardadas';
 
 /**
@@ -333,6 +334,8 @@ export function ConciergeBot() {
       </Card>
 
       <RespuestasGuardadas />
+
+      <PreguntasEntrevista />
     </section>
   );
 }

@@ -118,10 +118,18 @@ describe('la lista de huéspedes', () => {
     expect(screen.queryAllByText('Sarah Lovestad')).toHaveLength(0);
   });
 
-  it('explica por qué no hay botón de ficha, en vez de poner uno que rebote', async () => {
+  /**
+   * Hasta el 8 de diciembre de 2026 esta prueba fijaba lo contrario: que la
+   * pantalla EXPLICARA por qué no había botón de ficha, porque lo único que
+   * existía era la ficha de la demo. Ahora el nombre sí lleva a algo real
+   * —la entrevista de esa reserva— así que lo que hay que fijar es que
+   * lleve, y que lleve con el `reserva_id` de Cloudbeds y no con otra cosa.
+   */
+  it('el nombre abre la entrevista de ESA reserva', async () => {
     renderRoutes(routes, { route: '/staff/guests' });
 
-    expect(await screen.findByText(/only exists for the two demo stays/)).toBeInTheDocument();
+    const [enlace] = await screen.findAllByRole('link', { name: 'Sarah Lovestad' });
+    expect(enlace).toHaveAttribute('href', '/staff/entrevista/R-encasa');
   });
 });
 

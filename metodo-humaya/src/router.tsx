@@ -30,6 +30,7 @@ import { ConciergeInboxPage } from '@/features/staff/concierge/ConciergeInboxPag
 import { ConciergeThreadPage } from '@/features/staff/concierge/ConciergeThreadPage';
 import { GuestProfilePage } from '@/features/staff/guest-profile/GuestProfilePage';
 import { GuestsListPage } from '@/features/staff/guests/GuestsListPage';
+import { EntrevistaPage } from '@/features/staff/entrevista/EntrevistaPage';
 import { StaffLayout } from '@/features/staff/layout/StaffLayout';
 import { PortadaPage } from '@/features/staff/portada/PortadaPage';
 import { Puerta } from '@/features/staff/puerta/Puerta';
@@ -101,6 +102,9 @@ export function createRoutes({
                 // a ninguna parte. Ahora es la lista de quién está en la casa.
                 { path: 'guests', element: <GuestsListPage /> },
                 { path: 'guests/:stayId', element: <GuestProfilePage /> },
+                // La entrevista va por `reserva_id` de Cloudbeds, no por el
+                // `stayId` de la demo de arriba: es de una reserva real.
+                { path: 'entrevista/:reservaId', element: <EntrevistaPage /> },
                 { path: 'spa', element: <SpaPage /> },
                 { path: 'concierge', element: <ConciergeInboxPage /> },
                 { path: 'concierge/:stayId', element: <ConciergeThreadPage /> },

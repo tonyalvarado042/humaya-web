@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   EmptyState,
   SegmentedControl,
@@ -184,7 +185,15 @@ export function ArrivalsPage() {
                 <TableRow key={reserva.id}>
                   <TableCell>
                     <div className="flex flex-col">
-                      <span className="text-text">{reserva.huesped}</span>
+                      {/* El nombre abre la entrevista. Con el filtro «sin
+                          correo» puesto, esta tabla ES la cola de trabajo:
+                          a cada uno de estos hay que pedirle el correo. */}
+                      <Link
+                        to={`/staff/entrevista/${reserva.reservaId}`}
+                        className="text-text underline-offset-4 hover:underline"
+                      >
+                        {reserva.huesped}
+                      </Link>
                       {reserva.email ? (
                         <span className="text-[12px] text-muted">{reserva.email}</span>
                       ) : (

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Info } from 'lucide-react';
 import {
   Card,
@@ -152,7 +153,12 @@ export function GuestsListPage() {
                   <TableRow key={fila.reserva.id}>
                     <TableCell>
                       <span className="flex flex-col">
-                        <span className="text-[15px] font-medium">{fila.reserva.huesped}</span>
+                        <Link
+                          to={`/staff/entrevista/${fila.reserva.reservaId}`}
+                          className="text-[15px] font-medium text-text underline-offset-4 hover:underline"
+                        >
+                          {fila.reserva.huesped}
+                        </Link>
                         {fila.reserva.personas ? (
                           <span className="text-[13px] text-muted">
                             {copy.personas(fila.reserva.personas)}
@@ -177,7 +183,12 @@ export function GuestsListPage() {
           <div className="flex flex-col gap-3 lg:hidden">
             {visibles.map((fila) => (
               <Card key={fila.reserva.id} className="flex flex-col gap-1.5">
-                <span className="font-display text-xl">{fila.reserva.huesped}</span>
+                <Link
+                  to={`/staff/entrevista/${fila.reserva.reservaId}`}
+                  className="font-display text-xl text-text underline-offset-4 hover:underline"
+                >
+                  {fila.reserva.huesped}
+                </Link>
                 <span className="text-[13px] text-muted">
                   {fila.reserva.villa ?? copy.sinVilla}
                   {fila.reserva.personas ? ` · ${copy.personas(fila.reserva.personas)}` : ''}
@@ -189,9 +200,11 @@ export function GuestsListPage() {
         </>
       )}
 
-      {/* Se dice por qué no hay botón de ficha, en vez de poner uno que
-          rebote. Un botón que se sabe que no lleva a nada es peor que no
-          tenerlo: el que lo toca concluye que la pantalla está rota. */}
+      {/* Antes acá se explicaba por qué NO había botón de ficha: lo único
+          que existía era la ficha de la demo, y un botón que no lleva a nada
+          es peor que ninguno. Desde el 8 de diciembre de 2026 sí hay destino
+          real —la entrevista de esa reserva— así que el aviso dice para qué
+          sirve en vez de pedir disculpas. */}
       <aside className="flex items-start gap-2.5 rounded-card border border-line bg-surface-sunken p-4">
         <Info
           size={18}
@@ -199,7 +212,7 @@ export function GuestsListPage() {
           aria-hidden="true"
           className="mt-0.5 shrink-0 text-gold"
         />
-        <p className="m-0 text-[13px] leading-relaxed text-muted">{copy.sinFichaPorQue}</p>
+        <p className="m-0 text-[13px] leading-relaxed text-muted">{copy.paraQueEntrevista}</p>
       </aside>
     </Screen>
   );

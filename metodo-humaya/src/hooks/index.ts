@@ -52,6 +52,15 @@ export {
   useInterviewQuestions,
   useSaveAnswer,
 } from './useInterview';
+export {
+  useBorrarPregunta,
+  useCrearPregunta,
+  useEditarPregunta,
+  useEntrevista,
+  useGuardarCorreo,
+  useGuardarRespuesta,
+  usePreguntasEntrevista,
+} from './useEntrevista';
 export { useAgendaPorServicio } from './useAgenda';
 export {
   useBorrarEnlace,
@@ -78,7 +87,7 @@ export { queryKeys } from './queryKeys';
 export { useCheckReservation } from './useEntrada';
 export { useBookSlot, useDaySchedule, useSpaSlots, useStayBookings } from './useSpa';
 export { useArrivals, useStay, useVillaStatus } from './useStays';
-export { useReservas } from './useReservas';
+export { useReserva, useReservas } from './useReservas';
 export { useAjustes, useCambiarDemo } from './useAjustes';
 export { useGuardarMarca, useMarcaDelHotel } from './useMarcaHotel';
 export { useProtocolTips } from './useProtocol';
