@@ -287,4 +287,48 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
+  <url>
+    <loc>https://stayhumaya.com/llegar/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stayhumaya.com/llegar/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stayhumaya.com/en/getting-here/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stayhumaya.com/de/anreise/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stayhumaya.com/fr/acces/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stayhumaya.com/en/getting-here/"/>
+  </url>
+  <url>
+    <loc>https://stayhumaya.com/en/getting-here/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stayhumaya.com/llegar/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stayhumaya.com/en/getting-here/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stayhumaya.com/de/anreise/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stayhumaya.com/fr/acces/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stayhumaya.com/en/getting-here/"/>
+  </url>
+  <url>
+    <loc>https://stayhumaya.com/de/anreise/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stayhumaya.com/llegar/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stayhumaya.com/en/getting-here/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stayhumaya.com/de/anreise/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stayhumaya.com/fr/acces/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stayhumaya.com/en/getting-here/"/>
+  </url>
+  <url>
+    <loc>https://stayhumaya.com/fr/acces/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://stayhumaya.com/llegar/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stayhumaya.com/en/getting-here/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://stayhumaya.com/de/anreise/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://stayhumaya.com/fr/acces/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stayhumaya.com/en/getting-here/"/>
+  </url>
 </urlset>

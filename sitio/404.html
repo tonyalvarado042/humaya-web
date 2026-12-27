@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/paginas.css?v=1.7.13">
+<link rel="stylesheet" href="/assets/paginas.css?v=1.7.14">
 
 <!-- ⚠️ FALTA UNA LÍNEA, A PROPÓSITO. Las 20 páginas llevan, aquí al final del
      head, el rastreador de origen:
@@ -77,6 +77,7 @@ a.ficha:hover .ir{ opacity:1; }
       <a href="/experiencia/" data-ruta="experiencia" data-i18n="nav.exp">Experience</a>
       <a href="/huerta/" data-ruta="huerta" data-i18n="nav.garden">La huerta</a>
       <a href="/proposito/" data-ruta="proposito" data-i18n="nav.purpose">Propósito</a>
+      <a href="/llegar/" data-ruta="llegar" data-i18n="nav.llegar">Cómo llegar</a>
       <a href="/#reservar" data-ruta="contacto" data-i18n="nav.contact">Contacto</a>
     </nav>
     <div class="nav-right">
@@ -171,6 +172,7 @@ a.ficha:hover .ir{ opacity:1; }
         <a href="/experiencia/" data-ruta="experiencia" data-i18n="foot.exp">HUMAYA Experience</a>
         <a href="/proposito/" data-ruta="proposito" data-i18n="foot.purpose">Nuestro propósito</a>
         <a href="/huerta/" data-ruta="huerta" data-i18n="nav.garden">La huerta</a>
+        <a href="/llegar/" data-ruta="llegar" data-i18n="nav.llegar">Cómo llegar</a>
         <a href="/reservar" data-ruta="reservar" data-i18n="nav.book">Reservar</a>
       </div>
       <div class="foot-col">
@@ -203,7 +205,7 @@ const I18N = {
 es:{
  "meta.title":"404 · Esta página no existe · Humaya Wellness Hotel",
  "nav.villas":"Villas","nav.wellness":"Bienestar","nav.exp":"Experience",
- "nav.garden":"La huerta","nav.purpose":"Propósito","nav.contact":"Contacto","nav.book":"Reservar",
+ "nav.garden":"La huerta","nav.llegar":"Cómo llegar","nav.purpose":"Propósito","nav.contact":"Contacto","nav.book":"Reservar",
  "e.kicker":"Error 404",
  "e.title":"Esta página <em>no existe.</em>",
  "e.lede":"La dirección que pediste no está en el sitio: puede ser un enlace viejo o un error de dedo. El hotel sigue donde estaba, al pie del Volcán Arenal — acá abajo está todo.",
@@ -221,7 +223,7 @@ es:{
 en:{
  "meta.title":"404 · This page doesn't exist · Humaya Wellness Hotel",
  "nav.villas":"Villas","nav.wellness":"Wellness","nav.exp":"Experience",
- "nav.garden":"The garden","nav.purpose":"Purpose","nav.contact":"Contact","nav.book":"Book",
+ "nav.garden":"The garden","nav.llegar":"Getting here","nav.purpose":"Purpose","nav.contact":"Contact","nav.book":"Book",
  "e.kicker":"Error 404",
  "e.title":"This page <em>doesn't exist.</em>",
  "e.lede":"The address you asked for isn't on this site: an old link, or a typo. The hotel is still where it was, at the foot of the Arenal Volcano — everything is right below.",
@@ -239,7 +241,7 @@ en:{
 de:{
  "meta.title":"404 · Diese Seite gibt es nicht · Humaya Wellness Hotel",
  "nav.villas":"Villen","nav.wellness":"Wellness","nav.exp":"Experience",
- "nav.garden":"Der Garten","nav.purpose":"Zweck","nav.contact":"Kontakt","nav.book":"Buchen",
+ "nav.garden":"Der Garten","nav.llegar":"Anreise","nav.purpose":"Zweck","nav.contact":"Kontakt","nav.book":"Buchen",
  "e.kicker":"Fehler 404",
  "e.title":"Diese Seite <em>gibt es nicht.</em>",
  "e.lede":"Die Adresse, die du aufgerufen hast, existiert auf dieser Seite nicht: ein alter Link oder ein Tippfehler. Das Hotel liegt weiterhin am Fuße des Vulkans Arenal — hier unten findest du alles.",
@@ -257,7 +259,7 @@ de:{
 fr:{
  "meta.title":"404 · Cette page n'existe pas · Humaya Wellness Hotel",
  "nav.villas":"Villas","nav.wellness":"Bien-être","nav.exp":"Experience",
- "nav.garden":"Le potager","nav.purpose":"Engagement","nav.contact":"Contact","nav.book":"Réserver",
+ "nav.garden":"Le potager","nav.llegar":"Accès","nav.purpose":"Engagement","nav.contact":"Contact","nav.book":"Réserver",
  "e.kicker":"Erreur 404",
  "e.title":"Cette page <em>n'existe pas.</em>",
  "e.lede":"L'adresse demandée ne se trouve pas sur ce site : un ancien lien, ou une faute de frappe. L'hôtel est toujours au pied du volcan Arenal — vous trouverez tout ci-dessous.",
@@ -277,10 +279,10 @@ fr:{
 /* Las cuatro secciones tienen una URL distinta en cada idioma, así que los
    enlaces se reescriben junto con el texto. Tomadas de las páginas reales. */
 const RUTAS = {
- es:{ home:"/", villas:"/#villas", bienestar:"/bienestar/",    experiencia:"/experiencia/",   huerta:"/huerta/",  proposito:"/proposito/",  contacto:"/#reservar",     reservar:"/reservar" },
- en:{ home:"/en/", villas:"/en/#villas", bienestar:"/en/wellness/", experiencia:"/en/experience/", huerta:"/en/garden/", proposito:"/en/purpose/", contacto:"/en/#reservar", reservar:"/reservar" },
- de:{ home:"/de/", villas:"/de/#villas", bienestar:"/de/wellness/", experiencia:"/de/erlebnis/",   huerta:"/de/garten/", proposito:"/de/zweck/",   contacto:"/de/#reservar", reservar:"/reservar" },
- fr:{ home:"/fr/", villas:"/fr/#villas", bienestar:"/fr/bien-etre/", experiencia:"/fr/experience/", huerta:"/fr/potager/", proposito:"/fr/engagement/", contacto:"/fr/#reservar", reservar:"/reservar" }
+ es:{ home:"/", villas:"/#villas", bienestar:"/bienestar/",    experiencia:"/experiencia/",   huerta:"/huerta/",  proposito:"/proposito/",  llegar:"/llegar/", contacto:"/#reservar",     reservar:"/reservar" },
+ en:{ home:"/en/", villas:"/en/#villas", bienestar:"/en/wellness/", experiencia:"/en/experience/", huerta:"/en/garden/", proposito:"/en/purpose/", llegar:"/en/getting-here/", contacto:"/en/#reservar", reservar:"/reservar" },
+ de:{ home:"/de/", villas:"/de/#villas", bienestar:"/de/wellness/", experiencia:"/de/erlebnis/",   huerta:"/de/garten/", proposito:"/de/zweck/",   llegar:"/de/anreise/", contacto:"/de/#reservar", reservar:"/reservar" },
+ fr:{ home:"/fr/", villas:"/fr/#villas", bienestar:"/fr/bien-etre/", experiencia:"/fr/experience/", huerta:"/fr/potager/", proposito:"/fr/engagement/", llegar:"/fr/acces/", contacto:"/fr/#reservar", reservar:"/reservar" }
 };
 
 const LANGS = { es:"ES", en:"EN", de:"DE", fr:"FR" };
@@ -372,7 +374,7 @@ if (burger && navlinks) {
     cerrarMenu();
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarMenu(); });
-  addEventListener("resize", () => { if (innerWidth > 860) cerrarMenu(); }, { passive:true });
+  addEventListener("resize", () => { if (innerWidth > 980) cerrarMenu(); }, { passive:true });
 }
 </script>
 </body>

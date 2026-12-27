@@ -25,6 +25,8 @@ HUMAYA Wellness Hotel es un hotel de diez villas independientes frente al Volcá
 
 ## Como llegar
 - Direccion: 1,6 km del Banco Nacional de La Fortuna y 400 metros al oeste, La Fortuna de San Carlos, Alajuela, Costa Rica.
+- La misma ruta, desde el centro: desde el PARQUE CENTRAL de La Fortuna son 1,6 km AL NORTE por la calle que va hacia AGUA AZUL, y despues 400 metros AL OESTE por CALLE HUMAYA, que es la calle del hotel.
+- Hay un mapa ilustrativo de la ubicacion en https://stayhumaya.com/llegar/ (no esta a escala).
 - EL ULTIMO TRAMO: esos ultimos 400 metros son CALLE DE LASTRE y se cruza un PUENTE SOBRE EL RIO. NO HACE FALTA 4x4: se llega en carro normal. Es lo que mas preocupa a quien maneja en Costa Rica, y la respuesta es que no hace falta.
 - Clinica mas cercana: 1,5 km, de 3 a 5 minutos en carro, y se puede ir caminando.
 - Clinica privada Sanar: 2 km.
@@ -63,7 +65,7 @@ Los articulos NO son consejo medico y lo dicen. Cada uno repite desde cuando est
 - Proyectos concretos y nombres de aliados de los compromisos Naturaleza Viva y Comunidad con Futuro: todavia estan en definicion, no hay organizaciones confirmadas.
 - Tarifas netas para agencias y operadores: son confidenciales y no se publican. Las publicas si, y estan arriba.
 - Teléfono directo de reservas: no publicado en el sitio.
-- Coordenadas o enlace de mapa: todavia no publicados. La direccion y las distancias si, y estan arriba.
+- Coordenadas exactas o enlace a Google Maps: todavia no publicados. La direccion, las distancias y un mapa ilustrativo si, y estan arriba.
 - Día exacto de apertura dentro de diciembre de 2026: todavía no está confirmado.
 - Fecha exacta de apertura del area de bienestar: esta entre febrero y marzo de 2027, sin dia confirmado. No prometer una fecha mas precisa.
 - Fecha exacta de apertura de la huerta y el comedor propio: mediados de 2027, sin mes confirmado.
@@ -77,6 +79,7 @@ Los articulos NO son consejo medico y lo dicen. Cada uno repite desde cuando est
 - [HUMAYA Experience](https://stayhumaya.com/experiencia/): los cinco pilares y los Momentos HUMAYA. En ingles: /en/experience/, aleman: /de/erlebnis/, frances: /fr/experience/.
 - [Nuestro proposito](https://stayhumaya.com/proposito/): Naturaleza Viva y Comunidad con Futuro, el 1 % de los ingresos y la rendicion anual. En ingles: /en/purpose/, aleman: /de/zweck/, frances: /fr/engagement/.
 - [La huerta](https://stayhumaya.com/huerta/): huerta en sitio, clases de cocina y caminatas. En ingles: /en/garden/, aleman: /de/garten/, frances: /fr/potager/.
+- [Como llegar](https://stayhumaya.com/llegar/): direccion, mapa ilustrativo, el ultimo tramo de lastre y el 4x4, lo que hay cerca en metros y minutos, y los horarios de entrada y salida. En ingles: /en/getting-here/, aleman: /de/anreise/, frances: /fr/acces/.
 - [Reservar](https://stayhumaya.com/reservar): motor de reservas en linea (Cloudbeds), elegir fechas y reservar una villa.
 
 ## Contacto
