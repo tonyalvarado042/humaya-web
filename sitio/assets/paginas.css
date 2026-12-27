@@ -284,6 +284,24 @@ footer{ background:var(--ink-2); border-top:1px solid var(--line-soft);
   color:rgba(244,241,234,.42);
 }
 
+/* ---------- qué está abierto y qué todavía no ----------
+   El sitio declaraba cold plunge, sauna, luz infrarroja y gimnasio como si
+   ya existieran. Abren entre febrero y marzo de 2027. Hoy hay villas,
+   jacuzzi compartido y piscina compartida. Ver AGENTS.md. */
+.aviso-apertura{
+  margin:clamp(22px,3vw,36px) 0 clamp(26px,3.4vw,44px);
+  padding:clamp(18px,2.4vw,26px) clamp(20px,2.8vw,32px);
+  border-left:2px solid var(--gold); background:var(--ink);
+  font-size:15px; line-height:1.78; color:rgba(244,241,234,.74);
+}
+.aviso-apertura strong{ color:var(--bone); font-weight:500; }
+.ficha .cuando{
+  display:inline-block; margin:0 0 14px; padding:5px 11px 4px;
+  border:1px solid rgba(201,162,77,.40); color:var(--gold);
+  font-family:var(--display); font-size:9.5px; letter-spacing:.2em;
+  text-transform:uppercase; line-height:1.4;
+}
+
 /* ---------- menú móvil ----------
    Las páginas nuevas escondían los enlaces en móvil y no tenían hamburguesa:
    desde un teléfono no se podía navegar a ninguna otra página. */

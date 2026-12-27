@@ -26,6 +26,30 @@ El contenido de `metodo-humaya/dist/` nunca se copia dentro de `sitio/`: su `ind
 reemplazaría la landing y su service worker podría controlar todo el dominio. No hace falta,
 además: la app tiene su propio origen.
 
+## Qué puede decir la web que Humaya tiene
+
+> **Agregado el 26 de diciembre de 2026.** La web declaraba gimnasio, sauna, cold plunge y
+> terapia de luz infrarroja como amenidades existentes —en el texto, en las fotos y en el
+> `amenityFeature` del Schema, que es legible por máquina— y no abren hasta 2027. Es el mismo
+> error que la 1.7.6 corrigió para las aguas termales. Se escribe acá para que no vuelva a pasar.
+
+Tres estados, y la web tiene que decir en cuál está cada cosa:
+
+- **Disponible hoy:** las diez villas, el **jacuzzi compartido** y la **piscina compartida**
+  con vista al volcán. Las aguas termales no son del hotel: están cerca y se reservan.
+- **Entre febrero y marzo de 2027:** cold plunge, sauna, terapia de luz infrarroja y gimnasio.
+- **Fin de 2027:** el restaurante y el farm to table.
+
+Reglas que se siguen de eso:
+
+- `amenityFeature` con `"value": true` significa «el hotel tiene esto» y lo leen Google y los
+  motores de IA. **Nada entra ahí hasta que exista de verdad.** Cuando abra, se devuelve.
+- Lo mismo aplica a `llms.txt`, que va dirigido a las IA, y al diccionario de `404.html`.
+- Las fotos generadas del área de bienestar pueden salir —lo decidió Tony— pero la página
+  tiene que decir arriba o abajo desde cuándo está disponible.
+- `exp1/` y `exp2/` son propuestas pagadas que se mandan por enlace a una persona concreta:
+  cada promesa del itinerario lleva su fecha pegada.
+
 ## Verificación de la landing
 
 La landing no tiene build. Para verla localmente:
