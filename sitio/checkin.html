@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Esta pagina NO se indexa, a proposito. Se manda por enlace a quien ya
+     reservo; no tiene nada que hacer en una busqueda. Por eso tampoco esta en
+     sitemap.xml ni en el menu. -->
+<meta name="robots" content="noindex, nofollow">
+<title>Check-in en línea · HUMAYA</title>
+<meta name="description" content="Adelantá tu registro de huésped en Humaya y que tu llegada sea solo recibir la llave.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/paginas.css?v=1.7.13">
+
+<style>
+/* La cabecera de esta pagina NO es la del sitio.
+   El menu de arriba lleva a villas, bienestar y «Reservar»; a alguien que ya
+   reservo y viene a dar su pasaporte no se le pone un boton de reservar al
+   lado. Queda el logo, para volver, y el idioma. */
+header.checkin{
+  position:static; padding:clamp(16px,2.2vh,26px) 0;
+  border-bottom:1px solid var(--line-soft); background:var(--ink);
+}
+header.checkin .wrap{ display:flex; align-items:center; justify-content:space-between; gap:20px; }
+
+.idiomas{ display:flex; gap:4px; }
+.idiomas button{
+  font-family:var(--display); font-size:11px; letter-spacing:.18em;
+  padding:7px 11px; border:1px solid transparent; border-radius:999px;
+  color:rgba(244,241,234,.5); transition:color .3s var(--ease), border-color .3s var(--ease);
+}
+.idiomas button:hover{ color:var(--bone); }
+.idiomas button[aria-current="true"]{ color:var(--gold); border-color:var(--line); }
+
+main.checkin{ padding:clamp(34px,6vh,64px) 0 clamp(56px,9vh,104px); }
+.col{ max-width:760px; margin-inline:auto; }
+
+/* La foto va CONTENIDA, no a sangre: es la cabecera de un formulario, no la
+   portada. A sangre empuja el formulario fuera de la primera pantalla. */
+.banda{ margin:0 0 clamp(26px,4.5vh,44px); }
+.banda img{
+  width:100%; height:auto; border:1px solid var(--line);
+}
+
+.etiqueta{
+  font-family:var(--display); font-size:11px; letter-spacing:.3em;
+  text-transform:uppercase; color:var(--gold); margin:0 0 14px;
+}
+h1{
+  font-family:var(--display); font-weight:200;
+  font-size:clamp(30px,4.6vw,46px); line-height:1.12; letter-spacing:-.01em;
+  margin:0 0 18px; text-wrap:balance;
+}
+.bajada{ margin:0 0 clamp(28px,4.5vh,40px); color:rgba(244,241,234,.72); max-width:62ch; }
+.bajada strong{ color:var(--bone); font-weight:400; }
+
+/* El por que ANTES del formulario, no despues.
+   A nadie se le pide el numero de pasaporte y se le explica al final. */
+.porque{
+  border:1px solid var(--line); background:var(--ink-2);
+  padding:clamp(20px,3vw,28px); margin:0 0 clamp(30px,5vh,46px);
+}
+/* max-width:none a proposito: paginas.css le pone 20ch a todo h2, que es lo
+   correcto para un titular de 48px y parte en tres renglones uno de 12px. */
+.porque h2{
+  font-family:var(--display); font-size:12px; letter-spacing:.22em;
+  text-transform:uppercase; color:var(--gold); font-weight:400;
+  margin:0 0 12px; max-width:none;
+}
+.porque p{ margin:0; font-size:15px; color:rgba(244,241,234,.7); }
+
+.seccion{
+  font-family:var(--display); font-size:12px; letter-spacing:.22em;
+  text-transform:uppercase; color:var(--gold); font-weight:400;
+  margin:clamp(34px,5vh,46px) 0 18px; max-width:none;
+}
+.rejilla{ display:grid; gap:18px; }
+@media(min-width:620px){ .rejilla{ grid-template-columns:1fr 1fr; } .ancho{ grid-column:1/-1; } }
+
+label.et{
+  display:block; font-family:var(--display); font-size:12.5px;
+  letter-spacing:.06em; color:var(--bone-2); margin:0 0 7px;
+}
+label.et .opc{ color:rgba(244,241,234,.4); }
+.campo{
+  width:100%; padding:13px 15px; font:inherit; font-size:15px;
+  color:var(--bone); background:var(--ink-2);
+  border:1px solid var(--line-soft); border-radius:2px;
+  transition:border-color .3s var(--ease);
+}
+.campo::placeholder{ color:rgba(244,241,234,.3); }
+.campo:focus{ outline:none; border-color:var(--gold); }
+.campo.mal{ border-color:#E06C5A; }
+select.campo{ appearance:none; cursor:pointer;
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23C8AD85' fill='none' stroke-width='1.4'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 15px center; background-size:10px;
+  padding-right:38px; }
+select.campo option{ background:var(--ink-2); color:var(--bone); }
+textarea.campo{ resize:vertical; min-height:62px; }
+.ayuda{ margin:7px 0 0; font-size:12.5px; line-height:1.6; color:rgba(244,241,234,.45); }
+
+.consiento{
+  display:flex; gap:13px; align-items:flex-start; cursor:pointer;
+  border:1px solid var(--line-soft); background:var(--ink-2);
+  padding:15px 17px; margin:clamp(28px,4.5vh,38px) 0 0;
+  transition:border-color .3s var(--ease);
+}
+.consiento:hover{ border-color:var(--line); }
+.consiento.mal{ border-color:#E06C5A; }
+.consiento input{ width:18px; height:18px; flex:none; margin-top:3px; accent-color:var(--gold); }
+.consiento span{ font-size:13.5px; line-height:1.65; color:rgba(244,241,234,.7); }
+.consiento a{ color:var(--gold); }
+
+.enviar{
+  display:block; width:100%; margin-top:26px; padding:17px 30px;
+  font-family:var(--display); font-size:12px; letter-spacing:.24em;
+  text-transform:uppercase; color:var(--ink); background:var(--gold);
+  border:1px solid var(--gold); transition:background .3s var(--ease);
+}
+.enviar:hover{ background:var(--gold-soft); }
+.enviar[disabled]{ opacity:.6; cursor:default; }
+.aviso-error{ margin:18px 0 0; font-size:14px; color:#E99C8D; }
+
+.listo{ text-align:center; border:1px solid var(--line); background:var(--ink-2); padding:clamp(34px,6vw,54px); }
+.listo .tic{
+  width:56px; height:56px; margin:0 auto 22px; border-radius:50%;
+  background:var(--gold); display:flex; align-items:center; justify-content:center;
+}
+.listo h2{ font-family:var(--display); font-weight:200;
+  font-size:clamp(23px,3.4vw,30px); margin:0 0 12px; max-width:none; }
+.listo p{ margin:0 auto; max-width:46ch; color:rgba(244,241,234,.7); }
+body.ya .porque, body.ya .bajada{ display:none; }
+.listo button{
+  margin-top:30px; padding:15px 34px;
+  font-family:var(--display); font-size:12px; letter-spacing:.24em;
+  text-transform:uppercase; color:var(--ink); background:var(--gold);
+}
+
+footer.checkin{
+  border-top:1px solid var(--line-soft); padding:30px 0;
+  font-family:var(--display); font-size:10.5px; letter-spacing:.24em;
+  text-transform:uppercase; color:rgba(244,241,234,.35); text-align:center;
+}
+
+/* El honeypot. Fuera de pantalla, sin tabulador y escondido de los lectores. */
+.trampa{ position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+</style>
+</head>
+<body>
+
+<header class="checkin">
+  <div class="wrap">
+    <a href="/" class="brand" aria-label="Humaya Wellness Hotel">
+      <img class="mk" src="/assets/img/mark-gold.png" alt="Humaya">
+      <img class="wm" src="/assets/img/wordmark-white.png" alt="">
+    </a>
+    <div class="idiomas" id="idiomas">
+      <button type="button" data-idioma="es">ES</button>
+      <button type="button" data-idioma="en">EN</button>
+      <button type="button" data-idioma="fr">FR</button>
+      <button type="button" data-idioma="de">DE</button>
+    </div>
+  </div>
+</header>
+
+<main class="checkin">
+  <div class="wrap">
+    <div class="col">
+
+      <figure class="banda">
+        <img src="/assets/img/checkin-header.jpg" alt="" id="altBanda"
+             width="1600" height="312" fetchpriority="high">
+      </figure>
+
+      <p class="etiqueta" data-t="etiqueta"></p>
+      <h1 data-t="titulo"></h1>
+      <p class="bajada" data-t="bajada"></p>
+
+      <section class="porque">
+        <h2 data-t="porqueTitulo"></h2>
+        <p data-t="porqueCuerpo"></p>
+      </section>
+
+      <!-- La pantalla de listo, escondida hasta que se guarde -->
+      <section class="listo" id="pantallaListo" hidden>
+        <div class="tic">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A"
+               stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <h2 data-t="listoTitulo"></h2>
+        <p data-t="listoCuerpo"></p>
+        <button type="button" id="otroHuesped" data-t="otroHuesped"></button>
+      </section>
+
+      <form id="formulario" novalidate>
+        <div class="trampa" aria-hidden="true">
+          <label for="website">No llenar</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div>
+          <label class="et" for="reserva" data-t="reserva"></label>
+          <input class="campo" id="reserva" name="reserva" type="text" autocomplete="off">
+          <p class="ayuda" data-t="reservaAyuda"></p>
+        </div>
+
+        <h2 class="seccion" data-t="tituloQuienSos"></h2>
+
+        <div class="rejilla">
+          <div class="ancho">
+            <label class="et" for="nombre" data-t="nombre"></label>
+            <input class="campo" id="nombre" name="nombre" type="text" autocomplete="name">
+          </div>
+
+          <div>
+            <label class="et" for="correo" data-t="correo"></label>
+            <input class="campo" id="correo" name="correo" type="email" inputmode="email" autocomplete="email">
+            <p class="ayuda" data-t="correoAyuda"></p>
+          </div>
+
+          <div>
+            <label class="et" for="telefono" data-t="telefono"></label>
+            <input class="campo" id="telefono" name="telefono" type="tel" inputmode="tel" autocomplete="tel">
+          </div>
+
+          <div>
+            <label class="et" for="documentoTipo" data-t="documentoTipo"></label>
+            <select class="campo" id="documentoTipo" name="documentoTipo">
+              <option value="cedula"    data-t="cedula"></option>
+              <option value="pasaporte" data-t="pasaporte"></option>
+              <option value="dimex"     data-t="dimex"></option>
+              <option value="otro"      data-t="otroDoc"></option>
+            </select>
+          </div>
+
+          <div>
+            <label class="et" for="documentoNumero" data-t="documentoNumero"></label>
+            <input class="campo" id="documentoNumero" name="documentoNumero" type="text" autocomplete="off">
+          </div>
+
+          <div>
+            <label class="et" for="nacionalidad" data-t="nacionalidad"></label>
+            <input class="campo" id="nacionalidad" name="nacionalidad" type="text" autocomplete="country-name">
+          </div>
+
+          <div>
+            <label class="et" for="nacimiento" data-t="nacimiento"></label>
+            <input class="campo" id="nacimiento" name="nacimiento" type="date">
+          </div>
+        </div>
+
+        <h2 class="seccion" data-t="tituloExtras"></h2>
+
+        <div class="rejilla">
+          <div class="ancho">
+            <label class="et" for="alergias" data-t="alergias"></label>
+            <textarea class="campo" id="alergias" name="alergias" rows="2"></textarea>
+          </div>
+          <div>
+            <label class="et" for="emergenciaNombre" data-t="emergenciaNombre"></label>
+            <input class="campo" id="emergenciaNombre" name="emergenciaNombre" type="text">
+          </div>
+          <div>
+            <label class="et" for="emergenciaTelefono" data-t="emergenciaTelefono"></label>
+            <input class="campo" id="emergenciaTelefono" name="emergenciaTelefono" type="tel" inputmode="tel">
+          </div>
+        </div>
+
+        <label class="consiento" id="cajaPrivacidad">
+          <input type="checkbox" id="privacidad" name="privacidad">
+          <span data-t="privacidad"></span>
+        </label>
+
+        <p class="aviso-error" id="avisoError" role="alert" hidden></p>
+
+        <button type="submit" class="enviar" id="botonEnviar" data-t="enviar"></button>
+      </form>
+
+    </div>
+  </div>
+</main>
+
+<footer class="checkin">
+  <div class="wrap">La Fortuna, San Carlos &middot; Costa Rica</div>
+</footer>
+
+<script src="/assets/origen.js?v=1.7.9" defer></script>
+<script>
+/* ============================================================
+   HUMAYA · check-in en linea
+
+   Una sola pagina en los cuatro idiomas, no cuatro archivos. El resto del
+   sitio tiene /en/, /fr/ y /de/ porque son paginas que Google indexa y cada
+   idioma necesita su URL. Esta NO se indexa: se manda por enlace. Cuatro
+   copias de un formulario solo serian cuatro sitios donde arreglar el mismo
+   bug.
+
+   Lo que se escribe NO se guarda desde aca. Va a la Edge Function
+   `humaya-checkin`, que escribe con la llave de servicio. La tabla con los
+   numeros de documento no la toca el navegador ni con la llave publica.
+   ============================================================ */
+const FUNCION = "https://mlhhhwbgymobcxiklnoz.supabase.co/functions/v1/humaya-checkin";
+const LLAVE   = "sb_publishable__NtpRbRq44qFQ1UD1KofCQ_09yVSwvF";
+
+const T = {
+  es:{
+      "etiqueta": "Check-in en línea",
+      "titulo": "Adelantá tu registro",
+      "bajada": "Llená esto antes de llegar y tu entrada es recibir la llave y nada más. **Cada huésped llena el suyo** — así tenemos cómo escribirle a cada uno si hace falta.",
+      "porqueTitulo": "Por qué te pedimos todo esto",
+      "porqueCuerpo": "Costa Rica obliga a todo hospedaje a registrar a cada huésped que se queda, con su documento. Eso es lo que estás llenando acá. El número de documento se guarda aparte, con acceso restringido, y no aparece en ninguna otra pantalla. El contacto de emergencia es otra cosa: es para saber a quién llamar si algo te pasa.",
+      "reserva": "¿A nombre de quién está la reserva?",
+      "reservaAyuda": "El nombre de quien hizo la reserva, aunque no seas vos. Es lo que nos deja juntar a todo el grupo.",
+      "reservaEjemplo": "Nombre y apellido de quien reservó",
+      "tituloQuienSos": "Tus datos",
+      "nombre": "Nombre completo",
+      "nombreEjemplo": "Como aparece en tu documento",
+      "correo": "Tu correo",
+      "correoEjemplo": "vos@correo.com",
+      "correoAyuda": "El tuyo, no el de quien reservó.",
+      "telefono": "Tu WhatsApp",
+      "telefonoEjemplo": "+506 8888 8888",
+      "documentoTipo": "Tipo de documento",
+      "cedula": "Cédula",
+      "pasaporte": "Pasaporte",
+      "dimex": "DIMEX",
+      "otroDoc": "Otro",
+      "documentoNumero": "Número de documento",
+      "nacionalidad": "Nacionalidad",
+      "nacimiento": "Fecha de nacimiento",
+      "tituloExtras": "Por si acaso",
+      "alergias": "Alergias o restricciones alimentarias",
+      "alergiasEjemplo": "Celiaquía, maní, vegetariano…",
+      "emergenciaNombre": "Contacto de emergencia",
+      "emergenciaTelefono": "Teléfono de esa persona",
+      "privacidad": "Acepto que Humaya guarde estos datos para registrar mi estadía y comunicarse conmigo. El número de documento se guarda aparte y con acceso restringido. Puedo pedir que los borren escribiendo a reservations@stayhumaya.com.",
+      "enviar": "Enviar mi registro",
+      "enviando": "Enviando…",
+      "opcional": "opcional",
+      "listoTitulo": "Listo, quedaste registrado",
+      "listoCuerpo": "Ya tenemos tus datos. Cuando llegués solo te entregamos la llave.",
+      "otroHuesped": "Registrar a otro huésped",
+      "errorGenerico": "No se pudo guardar. Probá otra vez o escribinos.",
+      "altBanda": "El Volcán Arenal al atardecer, visto desde Humaya"
+  },
+  en:{
+      "etiqueta": "Online check-in",
+      "titulo": "Register before you arrive",
+      "bajada": "Fill this in before you get here and checking in is just picking up the key. **Each guest fills in their own** — that way we can reach any of you directly if we need to.",
+      "porqueTitulo": "Why we ask for all this",
+      "porqueCuerpo": "Costa Rica requires every lodging to register each guest who stays, with their ID. That is what you are filling in here. The ID number is stored separately with restricted access and does not appear on any other screen. The emergency contact is a different thing: it is so we know who to call if something happens to you.",
+      "reserva": "Whose name is the booking under?",
+      "reservaAyuda": "The name of whoever made the booking, even if that isn't you. It's how we group everyone together.",
+      "reservaEjemplo": "First and last name on the booking",
+      "tituloQuienSos": "Your details",
+      "nombre": "Full name",
+      "nombreEjemplo": "As it appears on your ID",
+      "correo": "Your email",
+      "correoEjemplo": "you@email.com",
+      "correoAyuda": "Yours, not the booker's.",
+      "telefono": "Your WhatsApp",
+      "telefonoEjemplo": "+1 555 000 0000",
+      "documentoTipo": "ID type",
+      "cedula": "National ID",
+      "pasaporte": "Passport",
+      "dimex": "DIMEX",
+      "otroDoc": "Other",
+      "documentoNumero": "ID number",
+      "nacionalidad": "Nationality",
+      "nacimiento": "Date of birth",
+      "tituloExtras": "Just in case",
+      "alergias": "Allergies or dietary restrictions",
+      "alergiasEjemplo": "Coeliac, peanuts, vegetarian…",
+      "emergenciaNombre": "Emergency contact",
+      "emergenciaTelefono": "Their phone number",
+      "privacidad": "I agree that Humaya may keep these details to register my stay and contact me. The ID number is stored separately with restricted access. I can ask for them to be deleted by writing to reservations@stayhumaya.com.",
+      "enviar": "Send my registration",
+      "enviando": "Sending…",
+      "opcional": "optional",
+      "listoTitulo": "Done, you're registered",
+      "listoCuerpo": "We've got your details. When you arrive we just hand over the key.",
+      "otroHuesped": "Register another guest",
+      "errorGenerico": "It couldn't be saved. Try again or write to us.",
+      "altBanda": "Arenal Volcano at sunset, seen from Humaya"
+  },
+  fr:{
+      "etiqueta": "Enregistrement en ligne",
+      "titulo": "Enregistrez-vous avant d'arriver",
+      "bajada": "Remplissez ceci avant votre arrivée et il ne vous restera qu'à récupérer la clé. **Chaque voyageur remplit le sien** — ainsi nous pouvons joindre chacun directement si besoin.",
+      "porqueTitulo": "Pourquoi nous demandons tout cela",
+      "porqueCuerpo": "Le Costa Rica oblige tout hébergement à enregistrer chaque voyageur qui séjourne, avec sa pièce d'identité. C'est ce que vous remplissez ici. Le numéro de la pièce est conservé à part, avec un accès restreint, et n'apparaît sur aucun autre écran. Le contact d'urgence est autre chose : il sert à savoir qui appeler s'il vous arrive quelque chose.",
+      "reserva": "À quel nom est la réservation ?",
+      "reservaAyuda": "Le nom de la personne qui a réservé, même si ce n'est pas vous. C'est ce qui nous permet de regrouper tout le monde.",
+      "reservaEjemplo": "Nom et prénom de la réservation",
+      "tituloQuienSos": "Vos coordonnées",
+      "nombre": "Nom complet",
+      "nombreEjemplo": "Tel qu'il figure sur votre pièce d'identité",
+      "correo": "Votre e-mail",
+      "correoEjemplo": "vous@email.com",
+      "correoAyuda": "Le vôtre, pas celui de la personne qui a réservé.",
+      "telefono": "Votre WhatsApp",
+      "telefonoEjemplo": "+33 6 00 00 00 00",
+      "documentoTipo": "Type de pièce",
+      "cedula": "Carte d'identité",
+      "pasaporte": "Passeport",
+      "dimex": "DIMEX",
+      "otroDoc": "Autre",
+      "documentoNumero": "Numéro de la pièce",
+      "nacionalidad": "Nationalité",
+      "nacimiento": "Date de naissance",
+      "tituloExtras": "Au cas où",
+      "alergias": "Allergies ou restrictions alimentaires",
+      "alergiasEjemplo": "Maladie cœliaque, arachides, végétarien…",
+      "emergenciaNombre": "Contact d'urgence",
+      "emergenciaTelefono": "Son numéro de téléphone",
+      "privacidad": "J'accepte que Humaya conserve ces données pour enregistrer mon séjour et me contacter. Le numéro de la pièce est conservé à part, avec un accès restreint. Je peux demander leur suppression en écrivant à reservations@stayhumaya.com.",
+      "enviar": "Envoyer mon enregistrement",
+      "enviando": "Envoi…",
+      "opcional": "facultatif",
+      "listoTitulo": "C'est fait, vous êtes enregistré",
+      "listoCuerpo": "Nous avons vos données. À votre arrivée, nous vous remettons simplement la clé.",
+      "otroHuesped": "Enregistrer un autre voyageur",
+      "errorGenerico": "L'enregistrement a échoué. Réessayez ou écrivez-nous.",
+      "altBanda": "Le volcan Arenal au coucher du soleil, vu depuis Humaya"
+  },
+  de:{
+      "etiqueta": "Online-Check-in",
+      "titulo": "Melden Sie sich vor der Ankunft an",
+      "bajada": "Füllen Sie das vor Ihrer Ankunft aus, dann ist der Check-in nur noch die Schlüsselübergabe. **Jeder Gast füllt sein eigenes aus** — so können wir jeden von Ihnen direkt erreichen, falls nötig.",
+      "porqueTitulo": "Warum wir das alles fragen",
+      "porqueCuerpo": "Costa Rica verpflichtet jede Unterkunft, jeden Gast mit Ausweisdokument zu registrieren. Genau das füllen Sie hier aus. Die Ausweisnummer wird getrennt und mit eingeschränktem Zugriff gespeichert und erscheint auf keinem anderen Bildschirm. Der Notfallkontakt ist etwas anderes: damit wir wissen, wen wir anrufen, falls Ihnen etwas passiert.",
+      "reserva": "Auf welchen Namen lautet die Buchung?",
+      "reservaAyuda": "Der Name der Person, die gebucht hat, auch wenn Sie das nicht sind. So ordnen wir die ganze Gruppe zusammen.",
+      "reservaEjemplo": "Vor- und Nachname der Buchung",
+      "tituloQuienSos": "Ihre Daten",
+      "nombre": "Vollständiger Name",
+      "nombreEjemplo": "Wie er im Ausweis steht",
+      "correo": "Ihre E-Mail",
+      "correoEjemplo": "sie@email.com",
+      "correoAyuda": "Ihre eigene, nicht die der buchenden Person.",
+      "telefono": "Ihr WhatsApp",
+      "telefonoEjemplo": "+49 151 00000000",
+      "documentoTipo": "Art des Dokuments",
+      "cedula": "Personalausweis",
+      "pasaporte": "Reisepass",
+      "dimex": "DIMEX",
+      "otroDoc": "Andere",
+      "documentoNumero": "Ausweisnummer",
+      "nacionalidad": "Staatsangehörigkeit",
+      "nacimiento": "Geburtsdatum",
+      "tituloExtras": "Für alle Fälle",
+      "alergias": "Allergien oder Ernährungseinschränkungen",
+      "alergiasEjemplo": "Zöliakie, Erdnüsse, vegetarisch…",
+      "emergenciaNombre": "Notfallkontakt",
+      "emergenciaTelefono": "Telefonnummer dieser Person",
+      "privacidad": "Ich bin damit einverstanden, dass Humaya diese Daten speichert, um meinen Aufenthalt zu registrieren und mich zu kontaktieren. Die Ausweisnummer wird getrennt und mit eingeschränktem Zugriff gespeichert. Ich kann ihre Löschung anfordern unter reservations@stayhumaya.com.",
+      "enviar": "Anmeldung senden",
+      "enviando": "Wird gesendet…",
+      "opcional": "optional",
+      "listoTitulo": "Fertig, Sie sind angemeldet",
+      "listoCuerpo": "Wir haben Ihre Daten. Bei der Ankunft übergeben wir Ihnen nur noch den Schlüssel.",
+      "otroHuesped": "Weiteren Gast anmelden",
+      "errorGenerico": "Konnte nicht gespeichert werden. Versuchen Sie es erneut oder schreiben Sie uns.",
+      "altBanda": "Der Vulkan Arenal bei Sonnenuntergang, von Humaya aus gesehen"
+  }
+};
+
+const OPCIONALES = ["nacionalidad","nacimiento","alergias","emergenciaNombre","emergenciaTelefono"];
+const EJEMPLOS = {
+  reserva:"reservaEjemplo", nombre:"nombreEjemplo",
+  correo:"correoEjemplo", telefono:"telefonoEjemplo", alergias:"alergiasEjemplo"
+};
+
+let idioma = "es";
+let intentado = false;
+
+const $  = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+function pintar(l){
+  idioma = T[l] ? l : "es";
+  const d = T[idioma];
+  document.documentElement.lang = idioma;
+
+  $$("[data-t]").forEach((el) => {
+    const k = el.getAttribute("data-t");
+    if (!(k in d)) return;
+    // La bajada trae **negrita** y es la unica que lleva marcado. Se arma
+    // nodo por nodo, NO con innerHTML: lo que entra al DOM no sale de una
+    // cadena concatenada.
+    if (k === "bajada"){
+      el.textContent = "";
+      d[k].split("**").forEach((trozo, i) => {
+        if (!trozo) return;
+        el.appendChild(i % 2
+          ? Object.assign(document.createElement("strong"), { textContent: trozo })
+          : document.createTextNode(trozo));
+      });
+      return;
+    }
+    el.textContent = d[k];
+  });
+
+  // «· opcional» en los que no son obligatorios
+  OPCIONALES.forEach((id) => {
+    const et = document.querySelector('label.et[for="' + id + '"]');
+    if (!et) return;
+    const s = document.createElement("span");
+    s.className = "opc";
+    s.textContent = " \u00b7 " + d.opcional;
+    et.appendChild(s);
+  });
+
+  Object.entries(EJEMPLOS).forEach(([id, clave]) => {
+    const c = document.getElementById(id);
+    if (c) c.placeholder = d[clave];
+  });
+
+  $("#altBanda").alt = d.altBanda;
+  document.title = d.etiqueta + " \u00b7 HUMAYA";
+  $$("#idiomas button").forEach((b) =>
+    b.setAttribute("aria-current", b.dataset.idioma === idioma ? "true" : "false"));
+}
+
+// El idioma sale del ?lang= si viene en el enlace, y si no del navegador.
+// Asi recepcion puede mandar /checkin?lang=de a un huesped aleman.
+const pedido = new URLSearchParams(location.search).get("lang");
+pintar(T[pedido] ? pedido : (navigator.language || "es").slice(0,2).toLowerCase());
+
+$$("#idiomas button").forEach((b) =>
+  b.addEventListener("click", () => { pintar(b.dataset.idioma); if (intentado) revisar(); }));
+
+/* ---------- validacion ---------- */
+const correoOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+
+const REGLAS = {
+  reserva:         (v) => v.trim().length >= 2,
+  nombre:          (v) => v.trim().length >= 2,
+  correo:          (v) => correoOk(v),
+  telefono:        (v) => v.trim().length >= 8,
+  documentoNumero: (v) => v.trim().length >= 4
+};
+
+function revisar(){
+  let primero = null;
+  for (const [id, ok] of Object.entries(REGLAS)){
+    const c = document.getElementById(id);
+    const mal = !ok(c.value);
+    c.classList.toggle("mal", mal);
+    if (mal && !primero) primero = c;
+  }
+  const sinTic = !$("#privacidad").checked;
+  $("#cajaPrivacidad").classList.toggle("mal", sinTic);
+  if (sinTic && !primero) primero = $("#privacidad");
+  return primero;
+}
+
+$("#formulario").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  intentado = true;
+  $("#avisoError").hidden = true;
+
+  if ($("#website").value.trim()) return; // robot
+
+  // El foco va al primer campo malo. En un formulario de este largo, sin esto
+  // la persona no sabe que le falta y se va.
+  const primero = revisar();
+  if (primero){ primero.focus(); primero.scrollIntoView({block:"center", behavior:"smooth"}); return; }
+
+  const boton = $("#botonEnviar");
+  boton.disabled = true;
+  boton.textContent = T[idioma].enviando;
+
+  const dato = (id) => document.getElementById(id).value.trim();
+  try{
+    const r = await fetch(FUNCION, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: LLAVE },
+      body: JSON.stringify({
+        reserva: dato("reserva"),
+        nombre: dato("nombre"),
+        correo: dato("correo"),
+        telefono: dato("telefono"),
+        documentoTipo: dato("documentoTipo"),
+        documentoNumero: dato("documentoNumero"),
+        nacionalidad: dato("nacionalidad") || null,
+        nacimiento: dato("nacimiento") || null,
+        alergias: dato("alergias") || null,
+        emergenciaNombre: dato("emergenciaNombre") || null,
+        emergenciaTelefono: dato("emergenciaTelefono") || null,
+        privacidad: $("#privacidad").checked,
+        idioma: idioma
+      })
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok){
+      $("#avisoError").textContent = typeof j.error === "string" && j.error !== "no_se_pudo_guardar"
+        ? j.error : T[idioma].errorGenerico;
+      $("#avisoError").hidden = false;
+      return;
+    }
+    $("#formulario").hidden = true;
+    $("#pantallaListo").hidden = false;
+    document.body.classList.add("ya");
+    window.scrollTo({ top:0, behavior:"smooth" });
+  }catch{
+    $("#avisoError").textContent = T[idioma].errorGenerico;
+    $("#avisoError").hidden = false;
+  }finally{
+    boton.disabled = false;
+    boton.textContent = T[idioma].enviar;
+  }
+});
+
+// «Registrar a otro huesped»: vacia todo PERO deja el nombre de la reserva.
+// En una familia de seis, eso es lo unico que se repite.
+$("#otroHuesped").addEventListener("click", () => {
+  const reserva = $("#reserva").value;
+  $("#formulario").reset();
+  $("#reserva").value = reserva;
+  intentado = false;
+  $$(".campo").forEach((c) => c.classList.remove("mal"));
+  $("#cajaPrivacidad").classList.remove("mal");
+  $("#avisoError").hidden = true;
+  $("#pantallaListo").hidden = true;
+  $("#formulario").hidden = false;
+  document.body.classList.remove("ya");
+  window.scrollTo({ top:0, behavior:"smooth" });
+  $("#nombre").focus();
+});
+</script>
+</body>
+</html>

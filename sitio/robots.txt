@@ -9,4 +9,8 @@ Crawl-delay: 10
 Disallow: /exp1
 Disallow: /exp2
 
+# El check-in se le manda por enlace a quien ya reservo. Pide numero de
+# documento: no tiene nada que hacer en una busqueda.
+Disallow: /checkin
+
 Sitemap: https://stayhumaya.com/sitemap.xml

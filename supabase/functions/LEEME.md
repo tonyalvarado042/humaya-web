@@ -1,6 +1,6 @@
 # Las funciones de Supabase
 
-Las cuatro funciones del Método Humaya. **Esta carpeta es la copia del código
+Las funciones de Supabase de Humaya. **Esta carpeta es la copia del código
 que está desplegado**, traída desde Supabase el 21 de noviembre de 2026, con
 las versiones que había ese día:
 
@@ -10,6 +10,19 @@ las versiones que había ese día:
 | `humaya-admin` | 5 | Opciones del menú y catálogo de servicios | Solo para cambiar |
 | `humaya-entrada` | 2 | `/entrada`: encontrar la reserva por código + apellido | No |
 | `humaya-tv` | 2 | El estado que pinta el televisor de cada villa | No (clave en la URL) |
+| `humaya-checkin` | 2 | El check-in en línea de `stayhumaya.com/checkin` | No |
+
+> **`humaya-checkin`, agregada el 27 de diciembre de 2026.** Es la única que
+> escribe documentos de identidad. No guarda nada ella: llama a
+> `cta_registrar_checkin_humaya`, que hace contacto, check-in y bitácora en
+> **una transacción**. La tabla `humaya_checkins` tiene RLS sin políticas y
+> permisos solo para `service_role`; el navegador no la alcanza ni con la
+> llave pública, y la función de registro también tiene el `execute`
+> revocado. Verificado contra la API REST el mismo día: lectura, escritura
+> y llamada directa rebotan con 42501.
+>
+> **No reusa `bnb_checkins`**, la de Bike & Bed. Misma forma, tabla aparte:
+> cada hotel es una propiedad independiente.
 
 ## ⚠️ Un push a `main` NO las publica
 
