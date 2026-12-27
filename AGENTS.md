@@ -38,7 +38,10 @@ Tres estados, y la web tiene que decir en cuál está cada cosa:
 - **Disponible hoy:** las diez villas, el **jacuzzi compartido** y la **piscina compartida**
   con vista al volcán. Las aguas termales no son del hotel: están cerca y se reservan.
 - **Entre febrero y marzo de 2027:** cold plunge, sauna, terapia de luz infrarroja y gimnasio.
-- **Fin de 2027:** el restaurante y el farm to table.
+- **Mediados de 2027:** la huerta, las clases de cocina y el comedor propio. Mientras tanto se come
+  en un **restaurante vecino** con comida costarricense — no se publica su nombre, no lo tenemos.
+- **Desayuno incluido al reservar directo** en stayhumaya.com. Eso sí es de hoy y es la razón
+  comercial para que la gente no reserve por una OTA.
 
 Reglas que se siguen de eso:
 
