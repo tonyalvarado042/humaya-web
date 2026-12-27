@@ -301,6 +301,7 @@ footer{ background:var(--ink-2); border-top:1px solid var(--line-soft);
   font-family:var(--display); font-size:9.5px; letter-spacing:.2em;
   text-transform:uppercase; line-height:1.4;
 }
+.ficha .cuando.ya{ border-color:rgba(244,241,234,.30); color:var(--bone); }
 
 /* ---------- menú móvil ----------
    Las páginas nuevas escondían los enlaces en móvil y no tenían hamburguesa:
@@ -331,3 +332,56 @@ body.menu-open{ overflow:hidden; }
   body.menu-open .links{ opacity:1; visibility:visible; transform:none; pointer-events:auto; }
   .links a{ padding:15px var(--pad); font-size:12.5px; }
 }
+
+
+/* ---------- el diario ----------
+   Blog en HTML plano, igual que el resto del sitio: no hay build y no lo va a
+   haber. Dos idiomas, es y en. Ver AGENTS.md. */
+.prosa{ max-width:68ch; }
+.prosa h2{ font-size:clamp(22px,2.6vw,34px); margin:clamp(40px,4.6vw,64px) 0 16px; max-width:28ch; }
+.prosa h3{ font-size:clamp(17px,1.5vw,21px); margin:clamp(26px,3vw,38px) 0 10px; }
+.prosa p, .prosa li{ font-size:clamp(15px,1.08vw,17px); line-height:1.85; color:rgba(244,241,234,.78); }
+.prosa ul, .prosa ol{ margin:0 0 1.1em; padding-left:1.15em; }
+.prosa li{ margin-bottom:10px; }
+.prosa li::marker{ color:var(--gold); }
+.prosa strong{ color:var(--bone); font-weight:500; }
+.prosa a{ color:var(--gold); text-underline-offset:3px; }
+.prosa > p:first-child{ margin-top:0; }
+
+.respuesta-corta{
+  border:1px solid var(--line); background:var(--ink-2);
+  padding:clamp(20px,2.6vw,30px) clamp(22px,3vw,34px);
+  margin:0 0 clamp(30px,3.6vw,46px);
+}
+.respuesta-corta .et{
+  font-family:var(--display); font-size:9.5px; letter-spacing:.26em;
+  text-transform:uppercase; color:var(--gold); display:block; margin-bottom:12px;
+}
+.respuesta-corta p{ margin:0; color:var(--bone); font-size:clamp(16px,1.2vw,18.5px); line-height:1.75; }
+
+.meta-art{
+  font-family:var(--display); font-size:10.5px; letter-spacing:.2em;
+  text-transform:uppercase; color:rgba(244,241,234,.45);
+  margin:clamp(20px,2.4vw,28px) 0 0; display:flex; gap:16px; flex-wrap:wrap;
+}
+.aviso-salud{
+  border-left:2px solid rgba(244,241,234,.22); padding-left:clamp(16px,2vw,22px);
+  margin:clamp(34px,4vw,52px) 0 0; font-size:13.5px; line-height:1.75;
+  color:rgba(244,241,234,.5);
+}
+.fuentes{ margin:clamp(30px,3.6vw,46px) 0 0; font-size:13px; line-height:1.8; color:rgba(244,241,234,.5); }
+.fuentes h3{ font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:var(--gold); margin:0 0 12px; }
+.fuentes a{ color:rgba(244,241,234,.66); }
+.fuentes li{ margin-bottom:7px; }
+
+.lista-diario{ display:grid; gap:1px; background:var(--line-soft); border:1px solid var(--line-soft); }
+.lista-diario a{
+  display:block; background:var(--ink); padding:clamp(26px,3.4vw,42px);
+  text-decoration:none; transition:background .35s var(--ease);
+}
+.lista-diario a:hover{ background:var(--ink-3); }
+.lista-diario .n{ font-family:var(--display); font-size:10.5px; letter-spacing:.26em;
+  color:var(--gold); opacity:.8; margin:0 0 14px; text-transform:uppercase; }
+.lista-diario h3{ margin:0 0 10px; max-width:30ch; }
+.lista-diario p{ margin:0; max-width:62ch; font-size:14.5px; line-height:1.78; color:rgba(244,241,234,.66); }
+@media (min-width:860px){ .lista-diario{ grid-template-columns:1fr 1fr; } }
