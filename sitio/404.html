@@ -74,7 +74,6 @@ a.ficha:hover .ir{ opacity:1; }
     <nav class="links" id="navlinks">
       <a href="/#villas" data-ruta="villas" data-i18n="nav.villas">Villas</a>
       <a href="/bienestar/" data-ruta="bienestar" data-i18n="nav.wellness">Bienestar</a>
-      <a href="/experiencia/" data-ruta="experiencia" data-i18n="nav.exp">Experience</a>
       <a href="/huerta/" data-ruta="huerta" data-i18n="nav.garden">La huerta</a>
       <a href="/proposito/" data-ruta="proposito" data-i18n="nav.purpose">Propósito</a>
       <a href="/llegar/" data-ruta="llegar" data-i18n="nav.llegar">Cómo llegar</a>
@@ -131,22 +130,26 @@ a.ficha:hover .ir{ opacity:1; }
         <p data-i18n="c.wellness.p">Piscina y jacuzzi compartidos. Cold plunge, sauna, luz infrarroja y gimnasio desde febrero–marzo de 2027.</p>
         <span class="ir" data-i18n="c.go">Ir →</span>
       </a>
-      <a class="ficha" href="/experiencia/" data-ruta="experiencia">
-        <p class="n">02</p>
-        <h3 data-i18n="c.exp.t">HUMAYA Experience</h3>
-        <p data-i18n="c.exp.p">Los cinco pilares y los Momentos HUMAYA: lo que se hace en Humaya, y por qué.</p>
-        <span class="ir" data-i18n="c.go">Ir →</span>
-      </a>
+      <!-- Aqui iba la ficha de HUMAYA Experience (/experiencia/, 02).
+           Retirada el 27 de diciembre de 2026 hasta que abra el area de
+           bienestar; las claves nav.exp, foot.exp, c.exp.t y c.exp.p siguen
+           abajo en los cuatro diccionarios, listas para volver. -->
       <a class="ficha" href="/huerta/" data-ruta="huerta">
-        <p class="n">03</p>
+        <p class="n">02</p>
         <h3 data-i18n="c.garden.t">La huerta</h3>
         <p data-i18n="c.garden.p">La huerta, las clases de cocina y las caminatas.</p>
         <span class="ir" data-i18n="c.go">Ir →</span>
       </a>
       <a class="ficha" href="/proposito/" data-ruta="proposito">
-        <p class="n">04</p>
+        <p class="n">03</p>
         <h3 data-i18n="c.purpose.t">Propósito</h3>
         <p data-i18n="c.purpose.p">Lo que el hotel se propone hacer con el bosque y con la gente de la zona.</p>
+        <span class="ir" data-i18n="c.go">Ir →</span>
+      </a>
+      <a class="ficha" href="/llegar/" data-ruta="llegar">
+        <p class="n">04</p>
+        <h3 data-i18n="c.llegar.t">Cómo llegar</h3>
+        <p data-i18n="c.llegar.p">La dirección, el mapa, el último tramo de lastre y qué hay cerca.</p>
         <span class="ir" data-i18n="c.go">Ir →</span>
       </a>
     </div>
@@ -169,7 +172,6 @@ a.ficha:hover .ir{ opacity:1; }
       <div class="foot-col">
         <h4 data-i18n="foot.nav">Navegación</h4>
         <a href="/bienestar/" data-ruta="bienestar" data-i18n="nav.wellness">Bienestar</a>
-        <a href="/experiencia/" data-ruta="experiencia" data-i18n="foot.exp">HUMAYA Experience</a>
         <a href="/proposito/" data-ruta="proposito" data-i18n="foot.purpose">Nuestro propósito</a>
         <a href="/huerta/" data-ruta="huerta" data-i18n="nav.garden">La huerta</a>
         <a href="/llegar/" data-ruta="llegar" data-i18n="nav.llegar">Cómo llegar</a>
@@ -215,6 +217,7 @@ es:{
  "c.exp.t":"HUMAYA Experience","c.exp.p":"Los cinco pilares y los Momentos HUMAYA: lo que se hace en Humaya, y por qué.",
  "c.garden.t":"La huerta","c.garden.p":"La huerta, las clases de cocina y las caminatas.",
  "c.purpose.t":"Propósito","c.purpose.p":"Lo que el hotel se propone hacer con el bosque y con la gente de la zona.",
+ "c.llegar.t":"Cómo llegar","c.llegar.p":"La dirección, el mapa, el último tramo de lastre y qué hay cerca.",
  "e.home":"Ir a la portada","e.book":"Reservar",
  "foot.tag":"Un lugar para llegar a ser quien fuiste creado para ser. La Fortuna, Costa Rica.",
  "foot.nav":"Navegación","foot.contact":"Contacto",
@@ -233,6 +236,7 @@ en:{
  "c.exp.t":"HUMAYA Experience","c.exp.p":"The five pillars and the Momentos HUMAYA: what happens at Humaya, and why.",
  "c.garden.t":"The garden","c.garden.p":"The garden, the cooking classes and the walks.",
  "c.purpose.t":"Purpose","c.purpose.p":"What the hotel intends to do for the forest and for the people around it.",
+ "c.llegar.t":"Getting here","c.llegar.p":"The address, the map, the last stretch of gravel, and what is nearby.",
  "e.home":"Go to the homepage","e.book":"Book",
  "foot.tag":"A place to become who you were created to be. La Fortuna, Costa Rica.",
  "foot.nav":"Navigation","foot.contact":"Contact",
@@ -251,6 +255,7 @@ de:{
  "c.exp.t":"HUMAYA Experience","c.exp.p":"Die fünf Säulen und die Momentos HUMAYA: was in Humaya passiert, und warum.",
  "c.garden.t":"Der Garten","c.garden.p":"Der Garten, die Kochkurse und die Wanderungen.",
  "c.purpose.t":"Zweck","c.purpose.p":"Was das Hotel für den Wald und die Menschen in der Umgebung vorhat.",
+ "c.llegar.t":"Anreise","c.llegar.p":"Die Adresse, die Karte, das letzte Stück Schotterweg und was in der Nähe ist.",
  "e.home":"Zur Startseite","e.book":"Buchen",
  "foot.tag":"Ein Ort, um zu werden, wofür du geschaffen wurdest. La Fortuna, Costa Rica.",
  "foot.nav":"Navigation","foot.contact":"Kontakt",
@@ -269,6 +274,7 @@ fr:{
  "c.exp.t":"HUMAYA Experience","c.exp.p":"Les cinq piliers et les Momentos HUMAYA : ce que l'on fait à Humaya, et pourquoi.",
  "c.garden.t":"Le potager","c.garden.p":"Le potager, les cours de cuisine et les randonnées.",
  "c.purpose.t":"Engagement","c.purpose.p":"Ce que l'hôtel entend faire pour la forêt et pour les gens de la région.",
+ "c.llegar.t":"Accès","c.llegar.p":"L'adresse, la carte, le dernier tronçon de gravier et ce qu'il y a à proximité.",
  "e.home":"Aller à l'accueil","e.book":"Réserver",
  "foot.tag":"Un lieu pour devenir qui vous avez été créé pour être. La Fortuna, Costa Rica.",
  "foot.nav":"Navigation","foot.contact":"Contact",

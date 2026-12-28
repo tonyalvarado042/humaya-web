@@ -76,7 +76,6 @@ Los articulos NO son consejo medico y lo dicen. Cada uno repite desde cuando est
 - [Deutsch](https://stayhumaya.com/de/): derselbe Inhalt auf Deutsch.
 - [Français](https://stayhumaya.com/fr/): même contenu en français.
 - [Bienestar](https://stayhumaya.com/bienestar/): piscina y jacuzzi compartidos hoy; cold plunge, sauna, terapia de luz infrarroja y gimnasio desde febrero-marzo de 2027; aguas termales cerca. En ingles: /en/wellness/, aleman: /de/wellness/, frances: /fr/bien-etre/.
-- [HUMAYA Experience](https://stayhumaya.com/experiencia/): los cinco pilares y los Momentos HUMAYA. En ingles: /en/experience/, aleman: /de/erlebnis/, frances: /fr/experience/.
 - [Nuestro proposito](https://stayhumaya.com/proposito/): Naturaleza Viva y Comunidad con Futuro, el 1 % de los ingresos y la rendicion anual. En ingles: /en/purpose/, aleman: /de/zweck/, frances: /fr/engagement/.
 - [La huerta](https://stayhumaya.com/huerta/): huerta en sitio, clases de cocina y caminatas. En ingles: /en/garden/, aleman: /de/garten/, frances: /fr/potager/.
 - [Como llegar](https://stayhumaya.com/llegar/): direccion, mapa ilustrativo, el ultimo tramo de lastre y el 4x4, lo que hay cerca en metros y minutos, y los horarios de entrada y salida. En ingles: /en/getting-here/, aleman: /de/anreise/, frances: /fr/acces/.

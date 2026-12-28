@@ -54,6 +54,31 @@ Reglas que se siguen de eso:
 - `exp1/` y `exp2/` son propuestas pagadas que se mandan por enlace a una persona concreta:
   cada promesa del itinerario lleva su fecha pegada.
 
+## HUMAYA Experience esta retirada hasta que abra el gimnasio
+
+> **Agregado el 27 de diciembre de 2026.** Tony: *«yo la parte de experiencia ocultaria esa
+> pagina y la dejaria para luego (...) recuerdame activarla despues de febrero que abra el gym»*.
+> La pagina describe los cinco pilares y los Momentos HUMAYA, y casi todo lo que cuenta —el cold
+> plunge, la huerta, el gimnasio— abre en 2027. No se borro nada: se le quitaron los enlaces.
+
+Estado de `/experiencia/`, `/en/experience/`, `/fr/experience/` y `/de/erlebnis/`:
+
+- **Las cuatro paginas siguen enteras en disco**, con `<meta name="robots" content="noindex,
+  nofollow">` y un comentario arriba que dice por que. Quien tenga el enlace las abre.
+- **Ninguna pagina publica las enlaza.** Fuera del menu y del pie de las 35 paginas, fuera de
+  los dos botones del cuerpo (`/bienestar/` y `/huerta/`, en los cuatro idiomas), fuera de
+  `sitemap.xml`, de `llms.txt` y de la ficha del `404.html`.
+- `robots.txt` las bloquea, igual que `/exp1` y `/exp2`.
+- En el `404.html` las claves `nav.exp`, `foot.exp`, `c.exp.t` y `c.exp.p` **se dejaron a
+  proposito** en los cuatro diccionarios, para que volver sea solo devolver los enlaces.
+
+**Para devolverla cuando abra el area de bienestar (febrero-marzo de 2027):** todo lo que se
+quito esta en el commit `bb27bdb`, el anterior a esto. `git show bb27bdb -- sitio/` lo
+muestra. Hay que devolver los enlaces del menu y del pie, los dos botones, las cuatro URLs del
+sitemap, la linea de `llms.txt`, la ficha del 404 —que ahora tiene cuatro y pasaria a cinco:
+decidir ahi si la rejilla sigue en `fichas dos`— y quitar el `noindex` y los `Disallow`.
+Y revisar que los Momentos que hablan del cold plunge y de la huerta ya sean ciertos.
+
 ## Verificación de la landing
 
 La landing no tiene build. Para verla localmente:

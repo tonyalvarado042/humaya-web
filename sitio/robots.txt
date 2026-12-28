@@ -13,4 +13,12 @@ Disallow: /exp2
 # documento: no tiene nada que hacer en una busqueda.
 Disallow: /checkin
 
+# HUMAYA Experience esta retirada desde el 27 de diciembre de 2026: casi todo
+# lo que describe abre en 2027. Las paginas se quedan enteras y sin enlaces.
+# Vuelven cuando abra el area de bienestar; hasta entonces, fuera del indice.
+Disallow: /experiencia
+Disallow: /en/experience
+Disallow: /de/erlebnis
+Disallow: /fr/experience
+
 Sitemap: https://stayhumaya.com/sitemap.xml
