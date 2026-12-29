@@ -1,0 +1,130 @@
+/* HUMAYA · carrusel de fotos
+   -------------------------------------------------------------------------
+   Se mueve solo y también se desliza con el dedo. Tony, 28 de diciembre de
+   2026: «Debe moverse en automático y también poderse deslizar».
+
+   El deslizamiento NO está programado: es scroll horizontal nativo con
+   scroll-snap. Eso da el arrastre del dedo, la inercia y el teclado de
+   regalo, y hace que el carrusel siga funcionando aunque el JS no cargue.
+   Lo único que hace carrusel.js es avanzarlo solo y pintar los puntos.
+
+   Vive aparte de paginas.css porque la PORTADA lleva su CSS en línea y
+   también lo usa: así el componente se escribe una vez para las doce
+   páginas y la portada, en vez de catorce veces.
+
+   Los tokens son los de paginas.css e index.html. Si alguno cambia allá,
+   cambia aquí. Se repiten como respaldo por si esta hoja carga sola. */
+
+.carrusel{
+  --crr-gold: var(--gold, #C8AD85);
+  --crr-bone: var(--bone, #F4F1EA);
+  --crr-ink:  var(--ink,  #0A0A0A);
+  --crr-line: var(--line-soft, rgba(244,241,234,.12));
+  --crr-ease: var(--ease, cubic-bezier(.22,.61,.36,1));
+  position:relative;
+  margin-top:clamp(34px,4.2vw,60px);
+}
+
+/* ---- la pista: scroll horizontal con imán ---- */
+.carrusel-pista{
+  display:flex;
+  gap:1px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scroll-snap-type:x mandatory;
+  scroll-behavior:smooth;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;
+  scrollbar-width:none;
+  background:var(--crr-line);
+  border:1px solid var(--crr-line);
+}
+.carrusel-pista::-webkit-scrollbar{ display:none; }
+
+.carrusel-dia{
+  margin:0;
+  flex:0 0 100%;
+  /* «start» y no «center»: la diapositiva mide lo mismo que la pista, así que
+     centrarla la deja corrida por el borde y el gap, y se asoma la vecina. */
+  scroll-snap-align:start;
+  scroll-snap-stop:always;
+  position:relative;
+  overflow:hidden;
+  aspect-ratio:16/9;
+  background:var(--crr-ink);
+}
+.carrusel-dia img{
+  width:100%; height:100%;
+  object-fit:cover;
+  /* el arrastre de la imagen le roba el gesto al scroll en escritorio */
+  -webkit-user-drag:none; user-select:none;
+}
+
+.carrusel-dia figcaption{
+  position:absolute; left:0; right:0; bottom:0;
+  padding:clamp(32px,5vw,56px) clamp(16px,2.4vw,28px) clamp(14px,1.8vw,22px);
+  font-family:var(--display, 'Jost', system-ui, sans-serif);
+  font-size:clamp(11px,1.05vw,12.5px);
+  font-weight:400; letter-spacing:.22em; text-transform:uppercase;
+  color:var(--crr-bone);
+  background:linear-gradient(to top, rgba(10,10,10,.72), rgba(10,10,10,0));
+  pointer-events:none;
+}
+
+/* ---- flechas: solo donde hay puntero ---- */
+.carrusel-flecha{
+  position:absolute; top:50%; transform:translateY(-50%);
+  display:none;
+  width:clamp(40px,3.4vw,50px); height:clamp(40px,3.4vw,50px);
+  border-radius:50%;
+  background:rgba(10,10,10,.5);
+  border:1px solid var(--crr-line);
+  color:var(--crr-bone);
+  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  transition:background .35s var(--crr-ease), border-color .35s var(--crr-ease), opacity .35s var(--crr-ease);
+  z-index:2;
+}
+.carrusel-flecha:hover{ background:rgba(10,10,10,.78); border-color:var(--crr-gold); }
+.carrusel-flecha:focus-visible{ outline:2px solid var(--crr-gold); outline-offset:3px; }
+.carrusel-flecha[disabled]{ opacity:.28; cursor:default; }
+.carrusel-flecha.ant{ left:clamp(10px,1.4vw,20px); }
+.carrusel-flecha.sig{ right:clamp(10px,1.4vw,20px); }
+.carrusel-flecha svg{ width:40%; height:40%; margin:0 auto; stroke:currentColor; stroke-width:1.5; fill:none; }
+
+@media (hover:hover) and (pointer:fine){
+  .carrusel-flecha{ display:flex; align-items:center; justify-content:center; }
+}
+
+/* ---- puntos ---- */
+.carrusel-puntos{
+  display:flex; justify-content:center; align-items:center;
+  gap:9px;
+  margin-top:clamp(14px,1.6vw,20px);
+}
+.carrusel-punto{
+  width:6px; height:6px; padding:0;
+  border-radius:50%;
+  background:rgba(244,241,234,.26);
+  transition:background .4s var(--crr-ease), transform .4s var(--crr-ease);
+}
+.carrusel-punto:hover{ background:rgba(244,241,234,.5); }
+.carrusel-punto:focus-visible{ outline:2px solid var(--crr-gold); outline-offset:3px; }
+.carrusel-punto[aria-current="true"]{ background:var(--crr-gold); transform:scale(1.5); }
+
+/* ---- nota al pie: de quién es lo que se ve ---- */
+.carrusel-nota{
+  margin:clamp(14px,1.6vw,20px) 0 0;
+  font-family:var(--body, 'Inter', system-ui, sans-serif);
+  font-size:clamp(12px,1.08vw,13px);
+  font-weight:300; line-height:1.65;
+  color:rgba(244,241,234,.46);
+  text-align:center;
+  max-width:62ch; margin-left:auto; margin-right:auto;
+}
+
+/* ---- quien pidió menos movimiento no lo tiene ----
+   carrusel.js también lee esta preferencia y no arranca el automático. */
+@media (prefers-reduced-motion:reduce){
+  .carrusel-pista{ scroll-behavior:auto; }
+  .carrusel-dia img{ transition:none; }
+}

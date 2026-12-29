@@ -32,6 +32,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/paginas.css?v=1.7.14">
+<link rel="stylesheet" href="/assets/carrusel.css?v=1.7.15">
+<script src="/assets/carrusel.js?v=1.7.15" defer></script>
 
 <script type="application/ld+json">
 {
@@ -185,6 +187,19 @@
         <p>What isn't used in the class reaches the plate anyway. It's the <em style="font-style:normal;color:var(--gold)">Nourish</em> pillar in its shortest form.</p>
       </article>
     </div>
+
+    <div class="carrusel rv" data-carrusel role="group" aria-roledescription="carrusel" aria-label="The food of the area">
+      <div class="carrusel-pista" data-pista tabindex="0">
+        <figure class="carrusel-dia"><img src="/assets/img/cr-gallopinto.jpg" alt="A Costa Rican breakfast: gallo pinto, egg, fresh cheese, sweet plantain, tortilla and coffee" width="1600" height="900" loading="lazy" decoding="async"><figcaption>Breakfast, included when booking direct</figcaption></figure>
+        <figure class="carrusel-dia"><img src="/assets/img/cr-casado.jpg" alt="A Costa Rican casado: rice, black beans, sweet plantain, cabbage salad and chicken" width="1600" height="900" loading="lazy" decoding="async"><figcaption>A casado at Doña Flor's</figcaption></figure>
+        <figure class="carrusel-dia"><img src="/assets/img/cr-cafe.jpg" alt="Coffee dripping through a wooden chorreador into a cup" width="1600" height="900" loading="lazy" decoding="async"><figcaption>Coffee from a chorreador</figcaption></figure>
+        <figure class="carrusel-dia"><img src="/assets/img/cr-cocina.jpg" alt="Hands chopping local produce on a wooden board" width="1600" height="900" loading="lazy" decoding="async"><figcaption>The cooking classes, since December 2026</figcaption></figure>
+      </div>
+      <button type="button" class="carrusel-flecha ant" data-ant aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
+      <button type="button" class="carrusel-flecha sig" data-sig aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+      <div class="carrusel-puntos" data-puntos></div>
+    </div>
+    <p class="carrusel-nota rv">This is how you eat at Humaya today: Costa Rican breakfast included when you book direct, and the rest next door at Doña Flor's. The garden and our own dining room open in mid-2027.</p>
   </div>
 </section>
 

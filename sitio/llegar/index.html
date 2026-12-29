@@ -32,6 +32,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/paginas.css?v=1.7.14">
+<link rel="stylesheet" href="/assets/carrusel.css?v=1.7.15">
+<script src="/assets/carrusel.js?v=1.7.15" defer></script>
 
 <script type="application/ld+json">
 {
@@ -213,6 +215,18 @@
         <p>Para lo que haga falta sin tener que bajar al centro.</p>
       </article>
     </div>
+
+    <div class="carrusel rv" data-carrusel role="group" aria-roledescription="carrusel" aria-label="La Fortuna y sus alrededores">
+      <div class="carrusel-pista" data-pista tabindex="0">
+        <figure class="carrusel-dia"><img src="/assets/img/cr-pueblo.jpg" alt="Calle del pueblo de La Fortuna al atardecer, con el Volcán Arenal al final de la calle" width="1600" height="900" loading="lazy" decoding="async"><figcaption>El centro de La Fortuna, a 1,6 km</figcaption></figure>
+        <figure class="carrusel-dia"><img src="/assets/img/cr-caballos.jpg" alt="Caballos pastando en un potrero al atardecer, con la silueta del Volcán Arenal al fondo" width="1600" height="900" loading="lazy" decoding="async"><figcaption>El campo del último tramo</figcaption></figure>
+        <figure class="carrusel-dia"><img src="/assets/img/cr-catarata.jpg" alt="Catarata cayendo en una poza turquesa dentro del bosque lluvioso de La Fortuna" width="1600" height="900" loading="lazy" decoding="async"><figcaption>Las cataratas de la zona</figcaption></figure>
+      </div>
+      <button type="button" class="carrusel-flecha ant" data-ant aria-label="Foto anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
+      <button type="button" class="carrusel-flecha sig" data-sig aria-label="Foto siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+      <div class="carrusel-puntos" data-puntos></div>
+    </div>
+    <p class="carrusel-nota rv">La Fortuna y sus alrededores. Las cataratas y las aguas termales no son del hotel: están cerca y se visitan aparte.</p>
   </div>
 </section>
 

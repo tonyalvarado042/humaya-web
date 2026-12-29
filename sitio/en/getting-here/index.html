@@ -32,6 +32,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/paginas.css?v=1.7.14">
+<link rel="stylesheet" href="/assets/carrusel.css?v=1.7.15">
+<script src="/assets/carrusel.js?v=1.7.15" defer></script>
 
 <script type="application/ld+json">
 {
@@ -213,6 +215,18 @@
         <p>For whatever you need without driving down into town.</p>
       </article>
     </div>
+
+    <div class="carrusel rv" data-carrusel role="group" aria-roledescription="carrusel" aria-label="La Fortuna and its surroundings">
+      <div class="carrusel-pista" data-pista tabindex="0">
+        <figure class="carrusel-dia"><img src="/assets/img/cr-pueblo.jpg" alt="A street in the town of La Fortuna at golden hour, with the Arenal Volcano at the end of it" width="1600" height="900" loading="lazy" decoding="async"><figcaption>Downtown La Fortuna, 1.6 km away</figcaption></figure>
+        <figure class="carrusel-dia"><img src="/assets/img/cr-caballos.jpg" alt="Horses grazing in a pasture at golden hour, with the Arenal Volcano in the distance" width="1600" height="900" loading="lazy" decoding="async"><figcaption>The countryside of the last stretch</figcaption></figure>
+        <figure class="carrusel-dia"><img src="/assets/img/cr-catarata.jpg" alt="A waterfall dropping into a turquoise pool inside the rainforest near La Fortuna" width="1600" height="900" loading="lazy" decoding="async"><figcaption>The waterfalls of the area</figcaption></figure>
+      </div>
+      <button type="button" class="carrusel-flecha ant" data-ant aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
+      <button type="button" class="carrusel-flecha sig" data-sig aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+      <div class="carrusel-puntos" data-puntos></div>
+    </div>
+    <p class="carrusel-nota rv">La Fortuna and its surroundings. The waterfalls and the hot springs are not the hotel’s: they are nearby and are visited separately.</p>
   </div>
 </section>
 
