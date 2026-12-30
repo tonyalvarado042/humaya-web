@@ -346,14 +346,71 @@ function tieneAlgo(v: string | null | undefined): v is string {
   return !/^(none|ninguna?|ninguno|n\/?a|no|nada|-)\.?$/i.test(limpio);
 }
 
+/**
+ * La reserva de un check-in, o null si no se puede saber con certeza.
+ *
+ * **No adivina.** Se midió contra los cinco check-ins reales que habia:
+ *
+ *   por correo ................ 1 de 5   (los demas reservaron por OTA y
+ *                                         llenaron el form con su correo real)
+ *   + por nombre exacto ....... 3 de 5
+ *   los otros dos fallaron por el nombre: uno puso su nombre completo y la
+ *   reserva tenia el diminutivo; el otro omitio la inicial del segundo nombre
+ *   que la OTA si mando.
+ *
+ * Emparejar por apellido arreglaria esos dos y romperia algo peor: una de esas
+ * dos reservas comparte apellido y fecha con OTRA reserva, casi seguro la del
+ * acompanante. Un emparejamiento difuso le mandaria a uno las fechas del otro,
+ * o le ensenaria a uno los datos del otro. Mejor no mandar nada y decirlo.
+ *
+ * (Sin nombres de huespedes en el codigo: son personas identificables y esto
+ *  queda en el historial para siempre. Se cuenta la forma del caso, no quien.)
+ */
+async function reservaDe(db: SupabaseClient, gente: Huesped[]): Promise<Reserva | null> {
+  const COLUMNAS =
+    "id,cloudbeds_reservation_id,guest_name,email,checkin,checkout,estado,fuente,confirmacion_ota";
+
+  // 1. Por correo. Es el unico vinculo que no depende de como se escriba un nombre.
+  const correos = gente.map((h) => h.email).filter(Boolean) as string[];
+  if (correos.length) {
+    const { data } = await db
+      .from("humaya_cloudbeds_reservas")
+      .select(COLUMNAS)
+      .in("email", correos)
+      .is("eliminada_en", null)
+      .limit(2);
+    const filas = (data ?? []) as Reserva[];
+    if (filas.length === 1) return filas[0];
+  }
+
+  // 2. Por nombre exacto, y SOLO si hay una. Dos con el mismo nombre es
+  //    justamente el caso en que no se puede elegir.
+  const nombre = (gente[0].reserva_a_nombre_de ?? "").trim();
+  if (nombre) {
+    const { data } = await db
+      .from("humaya_cloudbeds_reservas")
+      .select(COLUMNAS)
+      .ilike("guest_name", nombre)
+      .is("eliminada_en", null)
+      .limit(2);
+    const filas = (data ?? []) as Reserva[];
+    if (filas.length === 1) return filas[0];
+  }
+
+  return null;
+}
+
 function avisoRecepcion(gente: Huesped[], reserva: Reserva | null) {
   const cabeza = gente[0];
   const aNombreDe = cabeza.reserva_a_nombre_de || cabeza.nombre_completo || "sin nombre";
   const alergias = gente.filter((h) => tieneAlgo(h.alergias));
 
+  // Cuando no hay reserva ligada, recepcion tiene que SABER que hay algo
+  // pendiente de su parte: el huesped no recibio la bienvenida. Decir solo
+  // «sin reserva ligada» seria un dato tecnico que nadie sabe que hacer con el.
   const fechas = reserva
     ? `${fechaLarga(reserva.checkin, "es")} → ${fechaLarga(reserva.checkout, "es")}`
-    : "sin reserva ligada (el correo del check-in no coincide con ninguna reserva)";
+    : "⚠ No se pudo identificar la reserva: el nombre y el correo del formulario no coinciden con ninguna. NO se le mandó la bienvenida — hay que buscarla en Cloudbeds y mandársela a mano.";
 
   const filas = gente
     .map((h) => {
@@ -523,6 +580,64 @@ function textoPlano(armado: Armado) {
   return bloques.join("\n\n");
 }
 
+/**
+ * Mandar un correo y dejar constancia. Un solo lugar.
+ *
+ * Antes esto estaba escrito dos veces \u2014 una por cada tipo de correo\u2014 y es
+ * exactamente el error que se corrigio con el buzon de recepcion: dos lugares
+ * donde cambiar lo mismo se desincronizan. Si manana hay que agregar un
+ * reintento, o cambiar de proveedor, se toca aca y ya.
+ *
+ * **Registra pase lo que pase**, incluso si Resend falla: una fila con
+ * `estado: 'error'` es como se entera alguien de que un correo no salio. Sin
+ * ella el fallo es invisible, y un correo que falla callado cuesta mas que uno
+ * que falla.
+ */
+async function mandar(
+  db: SupabaseClient,
+  correo: {
+    para: string[];
+    asunto: string;
+    html: string;
+    texto: string;
+    deDonde: string;
+    referencia: Record<string, unknown>;
+    esPrueba: boolean;
+  },
+): Promise<{ ok: boolean; id?: string; error?: string }> {
+  const key = Deno.env.get("RESEND_API_KEY");
+  if (!key) return { ok: false, error: "sin_resend" };
+
+  const respuesta = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: REMITENTE,
+      to: correo.para,
+      subject: correo.esPrueba ? `[PRUEBA] ${correo.asunto}` : correo.asunto,
+      html: correo.html,
+      text: correo.texto,
+    }),
+  });
+  const res = (await respuesta.json().catch(() => ({}))) as { id?: string; message?: string };
+  const fallo = respuesta.ok ? null : (res.message ?? `http_${respuesta.status}`);
+
+  await db.from("cta_correos_enviados").insert({
+    para: correo.para.join(", "),
+    de: REMITENTE,
+    asunto: correo.asunto,
+    cuerpo_html: correo.html,
+    cuerpo_texto: correo.texto,
+    de_donde: correo.esPrueba ? `${correo.deDonde} (prueba)` : correo.deDonde,
+    referencia: { ...correo.referencia, a_prueba: correo.esPrueba || undefined },
+    id_resend: res.id ?? null,
+    estado: fallo ? "error" : "enviado",
+    error: fallo,
+  });
+
+  return fallo ? { ok: false, error: fallo } : { ok: true, id: res.id };
+}
+
 Deno.serve(async (request) => {
   const cors = {
     "Access-Control-Allow-Origin": "*",
@@ -610,19 +725,7 @@ Deno.serve(async (request) => {
       return new Response(JSON.stringify({ error: "sin_checkins", grupo }), { status: 404, headers });
     }
 
-    // La reserva, si es que el correo de alguno coincide con alguna.
-    const correos = gente.map((h) => h.email).filter(Boolean) as string[];
-    let reserva: Reserva | null = null;
-    if (correos.length) {
-      const { data: r } = await db
-        .from("humaya_cloudbeds_reservas")
-        .select("id,cloudbeds_reservation_id,guest_name,email,checkin,checkout,estado,fuente,confirmacion_ota")
-        .in("email", correos)
-        .limit(1)
-        .maybeSingle();
-      reserva = (r as Reserva | null) ?? null;
-    }
-
+    const reserva = await reservaDe(db, gente);
     const aviso = avisoRecepcion(gente, reserva);
 
     // A quien le avisa este formulario lo dice el CRM, no este archivo.
@@ -644,38 +747,72 @@ Deno.serve(async (request) => {
       );
     }
 
-    const key = Deno.env.get("RESEND_API_KEY");
-    if (!key) return new Response(JSON.stringify({ error: "sin_resend" }), { status: 500, headers });
-
-    const envio = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from: REMITENTE,
-        to: destinos,
-        subject: esPrueba ? `[PRUEBA] ${aviso.asunto}` : aviso.asunto,
-        html: aviso.html,
-        text: aviso.texto,
-      }),
-    });
-    const res = (await envio.json().catch(() => ({}))) as { id?: string; message?: string };
-
-    await db.from("cta_correos_enviados").insert({
-      para: destinos.join(", "),
-      de: REMITENTE,
+    const aRecepcion = await mandar(db, {
+      para: destinos,
       asunto: aviso.asunto,
-      cuerpo_html: aviso.html,
-      cuerpo_texto: aviso.texto,
-      de_donde: esPrueba ? "humaya_aviso_recepcion (prueba)" : "humaya_aviso_recepcion",
-      referencia: { grupo, huespedes: gente.length, con_alergias: aviso.con_alergias, a_prueba: esPrueba || undefined },
-      id_resend: res.id ?? null,
-      estado: envio.ok ? "enviado" : "error",
-      error: envio.ok ? null : (res.message ?? `http_${envio.status}`),
+      html: aviso.html,
+      texto: aviso.texto,
+      deDonde: "humaya_aviso_recepcion",
+      referencia: { grupo, huespedes: gente.length, con_alergias: aviso.con_alergias },
+      esPrueba,
     });
 
-    if (!envio.ok) {
+    // La bienvenida al huesped. Solo cuando el trigger lo pide (`tambien_al_huesped`)
+    // y solo si la reserva ligo sin ambiguedad: sin reserva no hay fecha de
+    // llegada, y el correo cierra con «See you on ...». El aviso de arriba ya le
+    // dijo a recepcion que quedo pendiente.
+    let bienvenida: { mandada: boolean; por_que_no?: string; id?: string } = {
+      mandada: false,
+      por_que_no: "no se pidio",
+    };
+
+    if (body.tambien_al_huesped === true) {
+      if (!reserva) {
+        bienvenida = { mandada: false, por_que_no: "la reserva no ligo" };
+      } else if (!reserva.email && !probarA.length) {
+        bienvenida = { mandada: false, por_que_no: "la reserva no tiene correo" };
+      } else {
+        // El mismo candado de siempre: no dos veces a la misma reserva.
+        const { data: repetido } = esPrueba
+          ? { data: null }
+          : await db
+              .from("cta_correos_enviados")
+              .select("id")
+              .eq("de_donde", "humaya_check_in")
+              .contains("referencia", { reserva_id: reserva.id })
+              .maybeSingle();
+
+        if (repetido) {
+          bienvenida = { mandada: false, por_que_no: "ya se le habia mandado" };
+        } else {
+          const idioma: Idioma = idiomaDe(reserva.fuente);
+          const armado = armar("check_in", reserva, idioma);
+          const r = await mandar(db, {
+            para: probarA.length ? probarA : [reserva.email as string],
+            asunto: armado.asunto,
+            html: html(armado, idioma),
+            texto: textoPlano(armado),
+            deDonde: "humaya_check_in",
+            referencia: {
+              reserva_id: reserva.id,
+              cloudbeds_id: reserva.cloudbeds_reservation_id,
+              idioma,
+              fuente: reserva.fuente,
+              desde: "trigger_checkin",
+              probado_a: probarA.length ? probarA : undefined,
+            },
+            esPrueba,
+          });
+          bienvenida = r.ok
+            ? { mandada: true, id: r.id }
+            : { mandada: false, por_que_no: r.error };
+        }
+      }
+    }
+
+    if (!aRecepcion.ok) {
       return new Response(
-        JSON.stringify({ error: "resend_fallo", detalle: res.message ?? envio.status }),
+        JSON.stringify({ error: "resend_fallo", detalle: aRecepcion.error, bienvenida }),
         { status: 502, headers },
       );
     }
@@ -685,9 +822,11 @@ Deno.serve(async (request) => {
         grupo,
         huespedes: gente.length,
         con_alergias: aviso.con_alergias,
+        reserva_ligada: reserva ? reserva.id : null,
         enviado_a: destinos,
         a_prueba: esPrueba || undefined,
-        id_resend: res.id ?? null,
+        id_resend: aRecepcion.id ?? null,
+        bienvenida,
       }),
       { headers },
     );
@@ -819,50 +958,27 @@ Deno.serve(async (request) => {
     );
   }
 
-  const key = Deno.env.get("RESEND_API_KEY");
-  if (!key) {
-    return new Response(JSON.stringify({ error: "sin_resend" }), { status: 500, headers });
-  }
-
-  const respuesta = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: REMITENTE,
-      to: destinos,
-      subject: probarA.length ? `[PRUEBA] ${armado.asunto}` : armado.asunto,
-      html: cuerpoHtml,
-      text: cuerpoTexto,
-    }),
-  });
-
-  const resultado = (await respuesta.json().catch(() => ({}))) as { id?: string; message?: string };
-
-  await db.from("cta_correos_enviados").insert({
-    para: destinos.join(", "),
-    de: REMITENTE,
+  const r = await mandar(db, {
+    para: destinos,
     asunto: armado.asunto,
-    cuerpo_html: cuerpoHtml,
-    cuerpo_texto: cuerpoTexto,
-    de_donde: aPrueba ? `humaya_${toque} (prueba)` : `humaya_${toque}`,
+    html: cuerpoHtml,
+    texto: cuerpoTexto,
+    deDonde: `humaya_${toque}`,
     referencia: {
-      a_prueba: aPrueba || undefined,
       reserva_id: reserva.id,
       cloudbeds_id: reserva.cloudbeds_reservation_id,
       idioma,
       fuente: reserva.fuente,
       probado_a: probarA.length ? probarA : undefined,
     },
-    id_resend: resultado.id ?? null,
-    estado: respuesta.ok ? "enviado" : "error",
-    error: respuesta.ok ? null : (resultado.message ?? `http_${respuesta.status}`),
+    esPrueba: aPrueba,
   });
 
-  if (!respuesta.ok) {
-    return new Response(
-      JSON.stringify({ error: "resend_fallo", detalle: resultado.message ?? respuesta.status }),
-      { status: 502, headers },
-    );
+  if (!r.ok) {
+    return new Response(JSON.stringify({ error: "resend_fallo", detalle: r.error }), {
+      status: r.error === "sin_resend" ? 500 : 502,
+      headers,
+    });
   }
 
   return new Response(
@@ -870,7 +986,7 @@ Deno.serve(async (request) => {
       ok: true,
       enviado_a: destinos,
       a_prueba: aPrueba || undefined,
-      id_resend: resultado.id ?? null,
+      id_resend: r.id ?? null,
     }),
     { headers },
   );
