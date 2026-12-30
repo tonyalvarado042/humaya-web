@@ -37,10 +37,12 @@ import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 
 const REMITENTE = "HUMAYA <reservations@stayhumaya.com>";
 
-// Copia interna de la bienvenida. Tony, 29 de diciembre: «necesito que envies
-// confirmacion a reservations». Va en bcc y no en cc para no ensenarle al
-// huesped un buzon interno en su propio correo.
-const COPIA_INTERNA = "reservations@stayhumaya.com";
+// Aviso interno. Tony, 29 de diciembre: «a reservations debe venir los datos
+// del cliente y confirmar que lleno el form». Al principio se hizo con un bcc
+// de la bienvenida, y estaba mal: una copia ciega es el MISMO correo que lee el
+// huesped, y no trae ni la alergia ni el telefono ni nada que recepcion
+// necesite. Son dos correos distintos y van por caminos distintos.
+const RECEPCION = "reservations@stayhumaya.com";
 
 // Buzon de prueba de Resend: acepta el envio y no lo entrega a nadie. Sirve
 // para correr el camino completo de "enviar" -- armado, llamada a Resend,
@@ -290,6 +292,141 @@ function escapar(texto: string) {
     .replace(/"/g, "&quot;");
 }
 
+// ── El aviso a recepcion ────────────────────────────────────────────────
+//
+// Lo que recepcion necesita saber de alguien que acaba de llenar el formulario,
+// y NADA mas. En particular:
+//
+// **El numero de documento no va.** Ni aca ni al CRM. Vive solo en la tabla
+// cerrada, con RLS prendida y permisos unicamente para service_role. Un correo
+// se reenvia, se archiva y se filtra; un numero de pasaporte en un correo es un
+// numero de pasaporte suelto para siempre. Se dice QUE lo entrego y de que tipo.
+//
+// La alergia va arriba y destacada: es lo unico de este correo que puede
+// arruinarle la estadia a alguien si nadie lo lee. El primer check-in real de
+// Humaya declaraba una restriccion alimentaria de dos menores y estuvo un dia
+// entero sin que nadie la viera, porque este correo no existia todavia.
+// (Lo que declara el huesped no se cita en el codigo ni en los commits: es
+//  dato de salud de una persona identificable. Se cuenta la leccion, no el caso.)
+interface Huesped {
+  id: string;
+  reserva_a_nombre_de: string | null;
+  nombre_completo: string | null;
+  email: string | null;
+  telefono: string | null;
+  documento_tipo: string | null;
+  documento_numero: string | null;
+  nacionalidad: string | null;
+  fecha_nacimiento: string | null;
+  alergias: string | null;
+  emergencia_nombre: string | null;
+  emergencia_telefono: string | null;
+  acepta_privacidad: boolean | null;
+  creado_el: string;
+}
+
+function tieneAlgo(v: string | null | undefined): v is string {
+  // "none", "ninguna" y "n/a" son respuestas de formulario, no datos: si se
+  // dejan pasar, recepcion lee «Alergias: none» en rojo y aprende a ignorar
+  // el aviso justo donde no debe.
+  if (!v) return false;
+  const limpio = v.trim();
+  if (!limpio) return false;
+  return !/^(none|ninguna?|ninguno|n\/?a|no|nada|-)\.?$/i.test(limpio);
+}
+
+function avisoRecepcion(gente: Huesped[], reserva: Reserva | null) {
+  const cabeza = gente[0];
+  const aNombreDe = cabeza.reserva_a_nombre_de || cabeza.nombre_completo || "sin nombre";
+  const alergias = gente.filter((h) => tieneAlgo(h.alergias));
+
+  const fechas = reserva
+    ? `${fechaLarga(reserva.checkin, "es")} → ${fechaLarga(reserva.checkout, "es")}`
+    : "sin reserva ligada (el correo del check-in no coincide con ninguna reserva)";
+
+  const filas = gente
+    .map((h) => {
+      const campos: string[] = [];
+      if (h.nacionalidad) campos.push(`Nacionalidad: ${h.nacionalidad}`);
+      if (h.fecha_nacimiento) campos.push(`Nacimiento: ${h.fecha_nacimiento}`);
+      if (h.telefono) campos.push(`Tel: ${h.telefono}`);
+      if (h.email) campos.push(`Correo: ${h.email}`);
+      // el tipo si, el numero NO
+      if (h.documento_numero) campos.push(`Documento: ${h.documento_tipo ?? "sin tipo"} (entregado)`);
+      else campos.push("Documento: NO entregado");
+      if (tieneAlgo(h.emergencia_nombre)) {
+        campos.push(
+          `Emergencia: ${h.emergencia_nombre}${h.emergencia_telefono ? ` · ${h.emergencia_telefono}` : ""}`,
+        );
+      }
+      return { nombre: h.nombre_completo ?? "sin nombre", campos, alergia: tieneAlgo(h.alergias) ? h.alergias : null };
+    });
+
+  const asunto = `Check-in completado — ${aNombreDe}${alergias.length ? " · CON ALERGIAS" : ""}`;
+
+  const texto = [
+    `${gente.length === 1 ? "Un huésped llenó" : `${gente.length} huéspedes llenaron`} el formulario de check-in en stayhumaya.com.`,
+    `Reserva a nombre de: ${aNombreDe}`,
+    `Fechas: ${fechas}`,
+    alergias.length
+      ? "ATENCION — ALERGIAS O RESTRICCIONES:\n" +
+        alergias.map((h) => `· ${h.nombre_completo}: ${h.alergias}`).join("\n")
+      : "Alergias o restricciones: ninguna declarada.",
+    filas
+      .map((f) => `${f.nombre}\n${f.campos.map((c) => `  ${c}`).join("\n")}`)
+      .join("\n\n"),
+    "El número de documento no se incluye en este correo a propósito: vive solo en la tabla cerrada del sistema.",
+  ].join("\n\n");
+
+  const html = `<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapar(asunto)}</title></head>
+<body style="margin:0;padding:0;background:#f4f0e8;font-family:Helvetica,Arial,sans-serif">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f0e8">
+    <tr><td align="center" style="padding:32px 16px">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:2px">
+        <tr><td style="padding:30px 30px 6px">
+          <div style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#c6a363">Humaya · recepción</div>
+          <p style="margin:14px 0 0;font-size:19px;line-height:1.35;color:#1d2521"><strong>Check-in completado</strong></p>
+          <p style="margin:6px 0 0;font-size:15px;color:#2c2c2c">${escapar(aNombreDe)}</p>
+          <p style="margin:4px 0 0;font-size:14px;color:#6b6b6b">${escapar(fechas)}</p>
+        </td></tr>
+        ${
+          alergias.length
+            ? `<tr><td style="padding:18px 30px 0">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fdf4f3;border-left:3px solid #b3402f;border-radius:2px">
+            <tr><td style="padding:14px 16px">
+              <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#b3402f;margin-bottom:8px">Alergias o restricciones</div>
+              ${alergias.map((h) => `<p style="margin:0 0 6px;font-size:15px;line-height:1.5;color:#2c2c2c"><strong>${escapar(h.nombre_completo ?? "")}:</strong> ${escapar(h.alergias ?? "")}</p>`).join("")}
+            </td></tr>
+          </table>
+        </td></tr>`
+            : `<tr><td style="padding:16px 30px 0"><p style="margin:0;font-size:14px;color:#6b6b6b">Alergias o restricciones: ninguna declarada.</p></td></tr>`
+        }
+        <tr><td style="padding:22px 30px 8px">
+          ${filas
+            .map(
+              (f) => `<div style="border-top:1px solid #e8e2d6;padding:16px 0 4px">
+            <p style="margin:0 0 8px;font-size:16px;color:#1d2521"><strong>${escapar(f.nombre)}</strong></p>
+            ${f.campos.map((c) => `<p style="margin:0 0 4px;font-size:14px;line-height:1.5;color:#4a4a4a">${escapar(c)}</p>`).join("")}
+          </div>`,
+            )
+            .join("")}
+        </td></tr>
+        <tr><td style="padding:10px 30px 30px;border-top:1px solid #e8e2d6">
+          <p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:#8a8a8a">
+            El número de documento no va en este correo a propósito: vive solo en la tabla cerrada del sistema.<br>
+            Formulario recibido el ${escapar(new Date(cabeza.creado_el).toISOString().slice(0, 10))}.
+          </p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body></html>`;
+
+  return { asunto, texto, html, con_alergias: alergias.length > 0 };
+}
+
 function parrafos(texto: string) {
   return texto
     .split("\n\n")
@@ -410,6 +547,130 @@ Deno.serve(async (request) => {
   const accion = String(body.action ?? "");
   const toque = String(body.toque ?? "") as Toque;
 
+  // Direcciones de prueba: el correo se arma igual que de verdad pero se
+  // entrega aca. Sirve para que Tony lo vea llegar a su bandeja antes de que
+  // lo reciba un huesped. Un envio con `probar_a` NO cuenta para el candado de
+  // "no dos veces", y queda registrado como prueba.
+  const probarA = Array.isArray(body.probar_a)
+    ? (body.probar_a as unknown[]).map(String).filter((d) => d.includes("@"))
+    : [];
+  const esPrueba = probarA.length > 0 || body.a_prueba === true;
+
+  // ── Aviso a recepcion: quien lleno el formulario y que declaro ────────
+  if (accion === "aviso_recepcion") {
+    const checkinId = String(body.checkin_id ?? "");
+    const aNombreDe = String(body.a_nombre_de ?? "");
+    if (!checkinId && !aNombreDe) {
+      return new Response(JSON.stringify({ error: "falta_checkin_id_o_a_nombre_de" }), {
+        status: 400,
+        headers,
+      });
+    }
+
+    // Se busca por el nombre de la reserva y no por correo: de los cinco
+    // check-ins reales, solo UNO traia un correo que coincidiera con su
+    // reserva. Los demas reservaron por OTA y el formulario lo llenaron con su
+    // correo de verdad, que es otro. Agrupar por correo perderia a los
+    // acompanantes.
+    let grupo = aNombreDe;
+    if (!grupo) {
+      const { data: uno } = await db
+        .from("humaya_checkins")
+        .select("reserva_a_nombre_de,nombre_completo")
+        .eq("id", checkinId)
+        .maybeSingle();
+      if (!uno) {
+        return new Response(JSON.stringify({ error: "checkin_no_existe" }), { status: 404, headers });
+      }
+      const u = uno as { reserva_a_nombre_de: string | null; nombre_completo: string | null };
+      grupo = u.reserva_a_nombre_de || u.nombre_completo || "";
+    }
+
+    const { data: filas } = await db
+      .from("humaya_checkins")
+      .select(
+        "id,reserva_a_nombre_de,nombre_completo,email,telefono,documento_tipo,documento_numero,nacionalidad,fecha_nacimiento,alergias,emergencia_nombre,emergencia_telefono,acepta_privacidad,creado_el",
+      )
+      .eq("reserva_a_nombre_de", grupo)
+      .order("creado_el");
+
+    const gente = (filas ?? []) as Huesped[];
+    if (!gente.length) {
+      return new Response(JSON.stringify({ error: "sin_checkins", grupo }), { status: 404, headers });
+    }
+
+    // La reserva, si es que el correo de alguno coincide con alguna.
+    const correos = gente.map((h) => h.email).filter(Boolean) as string[];
+    let reserva: Reserva | null = null;
+    if (correos.length) {
+      const { data: r } = await db
+        .from("humaya_cloudbeds_reservas")
+        .select("id,cloudbeds_reservation_id,guest_name,email,checkin,checkout,estado,fuente,confirmacion_ota")
+        .in("email", correos)
+        .limit(1)
+        .maybeSingle();
+      reserva = (r as Reserva | null) ?? null;
+    }
+
+    const aviso = avisoRecepcion(gente, reserva);
+    const destinos = probarA.length ? probarA : [RECEPCION];
+
+    if (String(body.modo ?? "") === "vista_previa") {
+      return new Response(
+        JSON.stringify({ ok: true, grupo, huespedes: gente.length, para: destinos, ...aviso }),
+        { headers },
+      );
+    }
+
+    const key = Deno.env.get("RESEND_API_KEY");
+    if (!key) return new Response(JSON.stringify({ error: "sin_resend" }), { status: 500, headers });
+
+    const envio = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: REMITENTE,
+        to: destinos,
+        subject: esPrueba ? `[PRUEBA] ${aviso.asunto}` : aviso.asunto,
+        html: aviso.html,
+        text: aviso.texto,
+      }),
+    });
+    const res = (await envio.json().catch(() => ({}))) as { id?: string; message?: string };
+
+    await db.from("cta_correos_enviados").insert({
+      para: destinos.join(", "),
+      de: REMITENTE,
+      asunto: aviso.asunto,
+      cuerpo_html: aviso.html,
+      cuerpo_texto: aviso.texto,
+      de_donde: esPrueba ? "humaya_aviso_recepcion (prueba)" : "humaya_aviso_recepcion",
+      referencia: { grupo, huespedes: gente.length, con_alergias: aviso.con_alergias, a_prueba: esPrueba || undefined },
+      id_resend: res.id ?? null,
+      estado: envio.ok ? "enviado" : "error",
+      error: envio.ok ? null : (res.message ?? `http_${envio.status}`),
+    });
+
+    if (!envio.ok) {
+      return new Response(
+        JSON.stringify({ error: "resend_fallo", detalle: res.message ?? envio.status }),
+        { status: 502, headers },
+      );
+    }
+    return new Response(
+      JSON.stringify({
+        ok: true,
+        grupo,
+        huespedes: gente.length,
+        con_alergias: aviso.con_alergias,
+        enviado_a: destinos,
+        a_prueba: esPrueba || undefined,
+        id_resend: res.id ?? null,
+      }),
+      { headers },
+    );
+  }
+
   // ── Quien esta esperando cada toque ───────────────────────────────────
   if (accion === "pendientes") {
     const hoy = new Date().toISOString().slice(0, 10);
@@ -479,14 +740,20 @@ Deno.serve(async (request) => {
   }
 
   const reserva = fila as Reserva;
-  const aPrueba = body.a_prueba === true;
+  const aPrueba = esPrueba;
   const idioma: Idioma = (body.idioma as Idioma) ?? idiomaDe(reserva.fuente);
   const armado = armar(toque, reserva, idioma);
   const cuerpoHtml = html(armado, idioma);
   const cuerpoTexto = textoPlano(armado);
-  // La bienvenida lleva copia interna; los otros dos toques no, para no llenar
-  // el buzon de reservas con correos que nadie tiene que atender.
-  const copia = toque === "check_in" && !aPrueba ? [COPIA_INTERNA] : undefined;
+
+  // A donde va de verdad. En una prueba va a las direcciones que pidieron; si
+  // no, al huesped. Ya NO lleva copia ciega a recepcion: eso se hacia antes y
+  // estaba mal, porque la copia era el mismo correo del huesped y no traia
+  // ninguno de los datos que recepcion necesita. Ahora recepcion tiene su
+  // propio correo, `aviso_recepcion`, con la alergia y los telefonos.
+  const destinos = probarA.length
+    ? probarA
+    : [aPrueba ? BUZON_CIEGO : (reserva.email as string)];
 
   if (accion === "vista_previa") {
     return new Response(
@@ -494,9 +761,8 @@ Deno.serve(async (request) => {
         ok: true,
         toque,
         idioma,
-        para: reserva.email,
+        para: destinos,
         de: REMITENTE,
-        copia_oculta: copia ?? null,
         asunto: armado.asunto,
         texto: cuerpoTexto,
         html: cuerpoHtml,
@@ -507,7 +773,9 @@ Deno.serve(async (request) => {
   }
 
   // ── Enviar de a uno ───────────────────────────────────────────────────
-  if (!reserva.email) {
+  // En una prueba no hace falta que la reserva tenga correo: va a las
+  // direcciones que pidieron, no al huesped.
+  if (!reserva.email && !probarA.length) {
     return new Response(JSON.stringify({ error: "sin_correo" }), { status: 409, headers });
   }
 
@@ -539,9 +807,8 @@ Deno.serve(async (request) => {
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       from: REMITENTE,
-      to: [aPrueba ? BUZON_CIEGO : reserva.email],
-      ...(copia ? { bcc: copia } : {}),
-      subject: armado.asunto,
+      to: destinos,
+      subject: probarA.length ? `[PRUEBA] ${armado.asunto}` : armado.asunto,
       html: cuerpoHtml,
       text: cuerpoTexto,
     }),
@@ -550,7 +817,7 @@ Deno.serve(async (request) => {
   const resultado = (await respuesta.json().catch(() => ({}))) as { id?: string; message?: string };
 
   await db.from("cta_correos_enviados").insert({
-    para: aPrueba ? BUZON_CIEGO : reserva.email,
+    para: destinos.join(", "),
     de: REMITENTE,
     asunto: armado.asunto,
     cuerpo_html: cuerpoHtml,
@@ -562,7 +829,7 @@ Deno.serve(async (request) => {
       cloudbeds_id: reserva.cloudbeds_reservation_id,
       idioma,
       fuente: reserva.fuente,
-      copia_oculta: copia,
+      probado_a: probarA.length ? probarA : undefined,
     },
     id_resend: resultado.id ?? null,
     estado: respuesta.ok ? "enviado" : "error",
@@ -579,8 +846,7 @@ Deno.serve(async (request) => {
   return new Response(
     JSON.stringify({
       ok: true,
-      enviado_a: aPrueba ? BUZON_CIEGO : reserva.email,
-      copia_oculta: copia ?? null,
+      enviado_a: destinos,
       a_prueba: aPrueba || undefined,
       id_resend: resultado.id ?? null,
     }),
