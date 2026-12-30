@@ -42,6 +42,17 @@ const REMITENTE = "HUMAYA <reservations@stayhumaya.com>";
 // de la bienvenida, y estaba mal: una copia ciega es el MISMO correo que lee el
 // huesped, y no trae ni la alergia ni el telefono ni nada que recepcion
 // necesite. Son dos correos distintos y van por caminos distintos.
+//
+// A QUIEN le llega NO se decide aca. Ya existe desde el 22 de octubre de 2026:
+// `cta_avisos_formularios`, una fila por formulario, que Tony edita en el CRM
+// en Ajustes -> «Ver a quien le avisa cada formulario». Hardcodear el buzon
+// seria un segundo lugar donde cambiarlo, y dos lugares se desincronizan.
+//
+// Ojo con el respaldo: `checkin_stayhumaya` NO tenia fila, y sin fila la
+// funcion cae al aviso global, que son los correos de Tony y NO incluye
+// reservations@. O sea que confiar en el respaldo global habria mandado el
+// aviso a otro lado. La fila se creo el 29 de diciembre con reservations@.
+const FUENTE_CHECKIN = "checkin_stayhumaya";
 const RECEPCION = "reservations@stayhumaya.com";
 
 // Buzon de prueba de Resend: acepta el envio y no lo entrega a nadie. Sirve
@@ -613,7 +624,18 @@ Deno.serve(async (request) => {
     }
 
     const aviso = avisoRecepcion(gente, reserva);
-    const destinos = probarA.length ? probarA : [RECEPCION];
+
+    // A quien le avisa este formulario lo dice el CRM, no este archivo.
+    // `RECEPCION` queda solo de ultimo recurso, por si la fila se borra: un
+    // aviso con una alergia adentro no se puede quedar sin destinatario.
+    let destinos = probarA;
+    if (!destinos.length) {
+      const { data: aQuien } = await db.rpc("cta_correos_de_aviso", { p_fuente: FUENTE_CHECKIN });
+      const lista = (((aQuien as { para?: unknown[] } | null)?.para ?? []) as unknown[])
+        .map(String)
+        .filter((d) => d.includes("@"));
+      destinos = lista.length ? lista : [RECEPCION];
+    }
 
     if (String(body.modo ?? "") === "vista_previa") {
       return new Response(
