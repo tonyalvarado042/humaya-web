@@ -1,34 +1,39 @@
 /* HUMAYA · carrusel de fotos
    -------------------------------------------------------------------------
    Tony, 28 de diciembre de 2026: «Debe moverse en automático y también
-   poderse deslizar».
+   poderse deslizar». Y el 30 de diciembre: «las imágenes pequeñas tal como
+   arenal ridge y las pasaría automáticamente para mejorar la visual».
 
-   El deslizamiento es scroll nativo con scroll-snap y vive en carrusel.css.
-   Este archivo sólo hace tres cosas:
+   Antes esto mostraba UNA foto del ancho de la pista y saltaba a la
+   siguiente cada 5,2 s. El salto era tan grande que no se leía como un
+   carrusel sino como un parpadeo: la página te cambiaba la foto. Ahora es
+   una TIRA de fotos chicas que corre despacio y sin parar.
 
-     1. avanzarlo solo cada POR_SEGUNDO segundos,
-     2. parar el automático en cuanto la persona lo toca —y no volver a
-        arrancarlo, porque reanudarlo le pelea el dedo al que está mirando,
-     3. pintar los puntos y las flechas según dónde va.
+   El deslizamiento sigue sin estar programado: es scroll horizontal nativo,
+   que da el arrastre del dedo, la inercia y el teclado de regalo. Si este
+   archivo no carga, la tira se queda quieta pero se desliza igual.
 
-   No arranca el automático si:
-     - la persona pidió menos movimiento (prefers-reduced-motion),
-     - el carrusel no se ve en pantalla,
-     - la pestaña está en segundo plano.
+   Este archivo hace tres cosas:
 
-   Si este archivo no carga, el carrusel sigue deslizándose a mano.
+     1. duplicar las fotos, para que la tira no tenga final visible,
+     2. correrla PX_POR_PASO píxeles cada MS_POR_PASO,
+     3. apartarse cuando hay alguien: puntero encima, dedo, o teclado.
 
-   Hay tres remiendos que parecen de más y no lo son. El scroll suave, el
-   evento 'scroll' y requestAnimationFrame los mueve el RENDER, y un navegador
-   que desprioriza la pestaña los congela: sin ellos el carrusel se queda
-   quieto y callado, que es el peor de los fallos. Por eso el automático se
-   apoya en temporizadores, que sí corren, y cada remiendo dice por qué está.
-   Se comprobaron uno por uno con el render congelado a propósito. */
+   No arranca si la persona pidió menos movimiento, si la tira no se ve en
+   pantalla o si la pestaña está en segundo plano.
+
+   Por qué temporizadores y no requestAnimationFrame: rAF lo mueve el RENDER,
+   y un navegador que desprioriza la pestaña lo congela. Entonces la tira se
+   queda quieta y callada —parece que funciona y no funciona—, que es el peor
+   de los fallos. Los temporizadores sí corren. Lo mismo vale para el evento
+   'scroll' y para IntersectionObserver, y por eso tampoco están. */
 
 (function () {
   'use strict';
 
-  var POR_SEGUNDO = 5200;
+  var PX_POR_PASO = 2;
+  var MS_POR_PASO = 32;      // ≈ 62 px/s: una foto cada ~4,4 s
+  var TRAS_TOCAR  = 4000;    // lo que espera después de que alguien la movió
 
   var menosMovimiento =
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -37,182 +42,154 @@
     var pista = raiz.querySelector('[data-pista]');
     if (!pista) return;
 
-    var dias = Array.prototype.slice.call(pista.children);
-    if (dias.length < 2) return;
+    var fotos = Array.prototype.slice.call(pista.children);
+    if (fotos.length < 2) return;
+
+    /* ---------- la tira no tiene final ----------
+       Se copian las fotos detrás de las originales. Cuando el scroll entra
+       en la primera copia se le resta el largo de una vuelta, sin animación:
+       como lo que se ve es idéntico, el ojo no registra el salto.
+
+       Cuántas copias: las que hagan falta para que la tira mida al menos el
+       doble que la pista. Con una sola copia alcanza en la portada, que
+       tiene ocho fotos; NO alcanza en /llegar/ ni en /huerta/, que tienen
+       seis, porque la vuelta quedaría más corta que lo que se ve y el salto
+       de vuelta sería visible. Se mide en vez de suponerlo.
+
+       Los clones no existen para quien usa lector de pantalla ni para el
+       tabulador: son la misma foto otra vez. */
+    function copiarUnaVez() {
+      fotos.forEach(function (f) {
+        var clon = f.cloneNode(true);
+        clon.setAttribute('aria-hidden', 'true');
+        clon.setAttribute('data-clon', '');
+        Array.prototype.forEach.call(clon.querySelectorAll('a,button,[tabindex]'), function (e) {
+          e.setAttribute('tabindex', '-1');
+        });
+        pista.appendChild(clon);
+      });
+    }
+
+    copiarUnaVez();
+    /* El tope de 6 es un cinturón: si una medida volviera 0 —pista oculta,
+       fuentes sin cargar— esto sería un bucle infinito que cuelga la página. */
+    for (var intento = 0; intento < 6 && pista.scrollWidth < pista.clientWidth * 2; intento++) {
+      copiarUnaVez();
+    }
+
+    var primerClon = pista.querySelector('[data-clon]');
+
+    /* El largo de una vuelta se MIDE, no se calcula: depende del gap, del
+       clamp() del ancho y de la fuente, y cambia con el tamaño de ventana. */
+    var vuelta = 0;
+    function medir() {
+      var a = fotos[0].getBoundingClientRect().left;
+      var b = primerClon.getBoundingClientRect().left;
+      vuelta = Math.round(b - a);
+    }
+    medir();
 
     var ant = raiz.querySelector('[data-ant]');
     var sig = raiz.querySelector('[data-sig]');
-    var cajaPuntos = raiz.querySelector('[data-puntos]');
     var reloj = null;
-    // lo pone el latido de más abajo, mirando la geometría
     var visible = true;
-    var tocado = false;
-    var actual = 0;
+    var quieto = false;      // alguien la está usando: no la movemos
+    var encima = false;      // el puntero está sobre la tira
+    var despertar = null;
 
-    /* ---------- puntos ---------- */
-    var puntos = [];
-    if (cajaPuntos) {
-      dias.forEach(function (dia, i) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'carrusel-punto';
-        var pie = dia.querySelector('figcaption');
-        b.setAttribute(
-          'aria-label',
-          'Ir a la foto ' + (i + 1) + (pie ? ': ' + pie.textContent.trim() : '')
-        );
-        b.addEventListener('click', function () {
-          detener();
-          irA(i);
-        });
-        cajaPuntos.appendChild(b);
-        puntos.push(b);
-      });
+    /* ---------- el avance ---------- */
+    function paso() {
+      pista.scrollLeft += PX_POR_PASO;
+      // al entrar en la copia, se retrocede una vuelta entera sin que se note
+      if (vuelta > 0 && pista.scrollLeft >= vuelta) pista.scrollLeft -= vuelta;
     }
 
-    /* offsetLeft se mide contra el offsetParent, que no tiene por qué ser la
-       pista: eso dejaba el encuadre corrido. Los rect sí son exactos. */
-    function dondeEmpieza(dia) {
-      return pista.scrollLeft + (dia.getBoundingClientRect().left - pista.getBoundingClientRect().left);
-    }
-
-    /* Las fotos van con loading="lazy" para no pesar en la carga de la página,
-       pero entonces la siguiente puede no estar lista cuando el carrusel
-       avanza y se vería un hueco negro. Se pide siempre una por delante. */
-    function adelantar(i) {
-      [i, i + 1].forEach(function (n) {
-        var dia = dias[n];
-        if (!dia) return;
-        var img = dia.querySelector('img');
-        if (img && img.loading === 'lazy') img.loading = 'eager';
-      });
-    }
-
-    function irA(i) {
-      adelantar(i);
-      var meta = dondeEmpieza(dias[i]);
-      pista.scrollTo({ left: meta, behavior: 'smooth' });
-
-      /* El scroll suave lo anima el render, y un navegador que desprioriza la
-         pestaña lo congela: la petición se pierde y el carrusel se queda
-         pegado sin decir nada. Si a 1,2 s no llegó, se salta sin animación.
-         Más vale un salto seco que un carrusel muerto. */
-      setTimeout(function () {
-        if (Math.abs(pista.scrollLeft - meta) > 8) {
-          // asignar scrollLeft a secas TAMBIÉN se anima, porque el suave está
-          // en el CSS de la pista: hay que apagarlo mientras dura el salto.
-          var tenia = pista.style.scrollBehavior;
-          pista.style.scrollBehavior = 'auto';
-          pista.scrollLeft = meta;
-          pista.style.scrollBehavior = tenia;
-        }
-        // y se repinta aquí mismo: el evento 'scroll' lo despacha el render,
-        // así que tampoco se puede contar con él para mover el punto dorado.
-        pintar();
-      }, 1200);
-    }
-
-    function pintar() {
-      // cuál está más cerca del centro de la pista
-      var centro = pista.scrollLeft + pista.clientWidth / 2;
-      var mejor = 0;
-      var menor = Infinity;
-      dias.forEach(function (dia, i) {
-        var c = dondeEmpieza(dia) + dia.offsetWidth / 2;
-        var d = Math.abs(c - centro);
-        if (d < menor) { menor = d; mejor = i; }
-      });
-      actual = mejor;
-
-      puntos.forEach(function (p, i) {
-        if (i === mejor) p.setAttribute('aria-current', 'true');
-        else p.removeAttribute('aria-current');
-      });
-      if (ant) ant.disabled = mejor === 0;
-      if (sig) sig.disabled = mejor === dias.length - 1;
-    }
-
-    /* ---------- automático ---------- */
-    function siguiente() {
-      // se mira dónde está AHORA en vez de confiar en lo último pintado: si el
-      // repintado se atrasa, el automático pediría siempre la misma foto.
-      pintar();
-      // al llegar al final vuelve al principio
-      irA(actual >= dias.length - 1 ? 0 : actual + 1);
-    }
-
+    /* `encima` tiene que estar en esta lista y no solo colgando de
+       'mouseenter'. El latido de más abajo llama a encender() cada 1,2 s, así
+       que apagar sin dejar constancia no detiene nada: la tira se quedaba
+       quieta un segundo y el latido la revivía con el puntero todavía encima.
+       Se vio probándolo, no leyéndolo. */
     function encender() {
-      if (reloj || tocado || menosMovimiento || !visible || document.hidden) return;
-      reloj = setInterval(siguiente, POR_SEGUNDO);
+      if (reloj || quieto || encima || menosMovimiento || !visible || document.hidden) return;
+      reloj = setInterval(paso, MS_POR_PASO);
     }
 
     function apagar() {
       if (reloj) { clearInterval(reloj); reloj = null; }
     }
 
-    // lo toca una persona: se detiene y no vuelve
-    function detener() {
-      tocado = true;
+    /* Alguien la movió con el dedo o la rueda: se aparta y vuelve sola unos
+       segundos después. Antes se detenía para siempre, y eso tenía sentido
+       cuando cada toque te llevaba una foto entera; en una tira que corre
+       despacio, dejarla muerta es peor que reanudarla. */
+    function apartarse() {
+      quieto = true;
       apagar();
+      if (despertar) clearTimeout(despertar);
+      despertar = setTimeout(function () { quieto = false; encender(); }, TRAS_TOCAR);
     }
 
-    ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (ev) {
-      pista.addEventListener(ev, detener, { passive: true });
+    /* Con el teclado sí se detiene y no vuelve: quien está tabulando por las
+       fotos no quiere que el suelo se le mueva debajo. */
+    function detener() {
+      quieto = true;
+      apagar();
+      if (despertar) { clearTimeout(despertar); despertar = null; }
+    }
+
+    ['pointerdown', 'touchstart', 'wheel'].forEach(function (ev) {
+      pista.addEventListener(ev, apartarse, { passive: true });
     });
-
-    if (ant) ant.addEventListener('click', function () { detener(); irA(Math.max(0, actual - 1)); });
-    if (sig) sig.addEventListener('click', function () { detener(); irA(Math.min(dias.length - 1, actual + 1)); });
-
-    // mientras el puntero está encima no avanza, para poder mirar
-    raiz.addEventListener('mouseenter', apagar);
-    raiz.addEventListener('mouseleave', encender);
+    pista.addEventListener('keydown', detener);
     raiz.addEventListener('focusin', detener);
+
+    function correr(cuanto) {
+      apartarse();
+      var destino = pista.scrollLeft + cuanto;
+      if (vuelta > 0) {
+        if (destino >= vuelta) destino -= vuelta;
+        if (destino < 0) destino += vuelta;
+      }
+      pista.scrollTo({ left: destino, behavior: 'smooth' });
+    }
+    function anchoFoto() {
+      var r = fotos[0].getBoundingClientRect();
+      return r.width + 10;   // el gap de carrusel.css
+    }
+    if (ant) ant.addEventListener('click', function () { correr(-anchoFoto()); });
+    if (sig) sig.addEventListener('click', function () { correr(anchoFoto()); });
+
+    // mientras el puntero está encima no corre, para poder mirar una foto
+    raiz.addEventListener('mouseenter', function () { encima = true; apagar(); });
+    raiz.addEventListener('mouseleave', function () { encima = false; encender(); });
 
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) apagar(); else encender();
     });
 
-    /* ---------- se pausa cuando sale de pantalla ----------
-       Esto lo hacía un IntersectionObserver, y se cambió a propósito: el
-       observador depende del render, y un navegador que desprioriza la pestaña
-       deja de reportar. Cuando eso pasa, el carrusel se queda quieto y callado
-       —parece que funciona y no funciona—, que es el peor de los fallos.
-
-       Un latido que mira la geometría es un camino solo, se ejercita siempre y
-       no puede quedarse mudo. Cuesta un vistazo cada 1,2 s y se apaga en cuanto
-       alguien toca el carrusel. */
+    /* ---------- se para cuando sale de pantalla ----------
+       Un latido que mira la geometría, y no un IntersectionObserver: el
+       observador depende del render y deja de reportar cuando el navegador
+       congela la pestaña. Un latido es un camino solo, se ejercita siempre y
+       no puede quedarse mudo. */
     function seVe() {
       var r = raiz.getBoundingClientRect();
       var alto = window.innerHeight || document.documentElement.clientHeight;
-      return r.bottom > alto * 0.15 && r.top < alto * 0.85;
+      return r.bottom > alto * 0.08 && r.top < alto * 0.92;
     }
 
-    var latido = setInterval(function () {
-      if (tocado) { clearInterval(latido); return; }
+    setInterval(function () {
       visible = seVe();
-      if (visible) { adelantar(actual); encender(); } else apagar();
+      if (visible) encender(); else apagar();
     }, 1200);
 
+    window.addEventListener('resize', function () {
+      medir();
+      if (vuelta > 0 && pista.scrollLeft >= vuelta) pista.scrollLeft %= vuelta;
+    });
+
     visible = seVe();
-    if (visible) adelantar(0);
     encender();
-
-    /* ---------- seguir el scroll para pintar ----------
-       Con setTimeout y no con requestAnimationFrame: rAF se detiene cuando el
-       navegador congela el render, y entonces los puntos dejan de seguir a la
-       foto sin avisar. pintar() recorre ocho elementos, no hace falta ir por
-       frame. */
-    var pendiente = null;
-    pista.addEventListener('scroll', function () {
-      if (pendiente) return;
-      pendiente = setTimeout(function () {
-        pendiente = null;
-        pintar();
-      }, 90);
-    }, { passive: true });
-
-    window.addEventListener('resize', pintar);
-    pintar();
   }
 
   function iniciar() {

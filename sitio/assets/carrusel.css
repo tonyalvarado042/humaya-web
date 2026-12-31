@@ -3,10 +3,24 @@
    Se mueve solo y también se desliza con el dedo. Tony, 28 de diciembre de
    2026: «Debe moverse en automático y también poderse deslizar».
 
-   El deslizamiento NO está programado: es scroll horizontal nativo con
-   scroll-snap. Eso da el arrastre del dedo, la inercia y el teclado de
-   regalo, y hace que el carrusel siga funcionando aunque el JS no cargue.
-   Lo único que hace carrusel.js es avanzarlo solo y pintar los puntos.
+   El deslizamiento NO está programado: es scroll horizontal nativo. Eso da
+   el arrastre del dedo, la inercia y el teclado de regalo, y hace que el
+   carrusel siga funcionando aunque el JS no cargue. Lo único que hace
+   carrusel.js es avanzarlo solo, despacio y sin parar.
+
+   30 de diciembre de 2026 — de UNA foto gigante a una TIRA de fotos chicas.
+   Tony: «yo haría las imágenes pequeñas tal como arenal ridge y las pasaría
+   automáticamente», y después «con divisiones similar a arenalridge».
+
+   Lo que se midió en arenalridge.com, que es de donde salen estos números:
+   fotos de 259×345 (vertical 3:4), separadas 10 px, esquinas rectas, unas
+   cuatro a la vista. Su galería NO se mueve sola —eso lo pidió Tony aparte.
+
+   Antes se veía UNA foto de 894 px de ancho que saltaba cada 5,2 s: el salto
+   era tan grande que no se leía como un carrusel sino como un parpadeo. Y el
+   archivo pesaba 1600×900 para mostrarse a la mitad. Las fotos de la tira
+   viven recortadas en /assets/img/tira/ y las doce juntas pesan 681 KB donde
+   antes pesaban 3,2 MB.
 
    Vive aparte de paginas.css porque la PORTADA lleva su CSS en línea y
    también lo usa: así el componente se escribe una vez para las doce
@@ -25,32 +39,36 @@
   margin-top:clamp(34px,4.2vw,60px);
 }
 
-/* ---- la pista: scroll horizontal con imán ---- */
+/* ---- la pista: una tira que corre ----
+   `scroll-behavior` queda en auto y NO en smooth: el avance automático mueve
+   la pista de dos en dos píxeles, y con smooth el navegador intenta animar
+   cada uno de esos pasos contra el siguiente. Las flechas piden el suave por
+   su cuenta, que es donde sí se quiere.
+
+   Sin `scroll-snap`: con fotos del ancho de la pista el imán era lo que las
+   dejaba encuadradas, pero en una tira que corre pelearía con el avance y lo
+   dejaría pegado en cada foto. */
 .carrusel-pista{
   display:flex;
-  gap:1px;
+  gap:10px;
   overflow-x:auto;
   overflow-y:hidden;
-  scroll-snap-type:x mandatory;
-  scroll-behavior:smooth;
+  scroll-behavior:auto;
   -webkit-overflow-scrolling:touch;
   overscroll-behavior-x:contain;
   scrollbar-width:none;
-  background:var(--crr-line);
-  border:1px solid var(--crr-line);
 }
 .carrusel-pista::-webkit-scrollbar{ display:none; }
 
+/* Vertical 3:4 y unos 260 px, como las de arenalridge. En una pantalla de
+   escritorio se ven cuatro; en un teléfono, dos. Las esquinas van rectas: las
+   de ellos lo están, y en una tira los redondeos se leen como botones. */
 .carrusel-dia{
   margin:0;
-  flex:0 0 100%;
-  /* «start» y no «center»: la diapositiva mide lo mismo que la pista, así que
-     centrarla la deja corrida por el borde y el gap, y se asoma la vecina. */
-  scroll-snap-align:start;
-  scroll-snap-stop:always;
+  flex:0 0 clamp(168px, 20vw, 262px);
   position:relative;
   overflow:hidden;
-  aspect-ratio:16/9;
+  aspect-ratio:3/4;
   background:var(--crr-ink);
 }
 .carrusel-dia img{
@@ -62,10 +80,10 @@
 
 .carrusel-dia figcaption{
   position:absolute; left:0; right:0; bottom:0;
-  padding:clamp(32px,5vw,56px) clamp(16px,2.4vw,28px) clamp(14px,1.8vw,22px);
+  padding:clamp(26px,3.4vw,40px) clamp(11px,1.1vw,15px) clamp(10px,1vw,14px);
   font-family:var(--display, 'Jost', system-ui, sans-serif);
-  font-size:clamp(11px,1.05vw,12.5px);
-  font-weight:400; letter-spacing:.22em; text-transform:uppercase;
+  font-size:clamp(9.5px,.78vw,11px);
+  font-weight:400; letter-spacing:.17em; text-transform:uppercase;
   color:var(--crr-bone);
   background:linear-gradient(to top, rgba(10,10,10,.72), rgba(10,10,10,0));
   pointer-events:none;
@@ -95,7 +113,13 @@
   .carrusel-flecha{ display:flex; align-items:center; justify-content:center; }
 }
 
-/* ---- puntos ---- */
+/* ---- puntos ----
+   Ya no se pintan: con una tira que corre, un punto por foto no señala nada
+   —no hay «foto 3 de 12» cuando se ven cuatro a la vez y ninguna manda. El
+   contenedor se deja en el HTML para no tocar las doce páginas, y se esconde
+   mientras esté vacío; si algún día vuelven, vuelven solos. */
+.carrusel-puntos:empty{ display:none; }
+
 .carrusel-puntos{
   display:flex; justify-content:center; align-items:center;
   gap:9px;
