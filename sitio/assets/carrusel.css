@@ -19,8 +19,13 @@
    Antes se veía UNA foto de 894 px de ancho que saltaba cada 5,2 s: el salto
    era tan grande que no se leía como un carrusel sino como un parpadeo. Y el
    archivo pesaba 1600×900 para mostrarse a la mitad. Las fotos de la tira
-   viven recortadas en /assets/img/tira/ y las doce juntas pesan 681 KB donde
+   viven recortadas en /assets/img/tira/ y las doce juntas pesan 752 KB donde
    antes pesaban 3,2 MB.
+
+   31 de diciembre de 2026 — siete de las doce dejaron de ser generadas por
+   IA y pasaron a ser fotografías de verdad, de Unsplash. Las fotos llevan
+   `?v=` en el HTML porque cambió el contenido sin cambiar el nombre: sin eso
+   quien ya había entrado seguía viendo la vieja hasta 24 h.
 
    Vive aparte de paginas.css porque la PORTADA lleva su CSS en línea y
    también lo usa: así el componente se escribe una vez para las doce
@@ -42,8 +47,10 @@
 /* ---- la pista: una tira que corre ----
    `scroll-behavior` queda en auto y NO en smooth: el avance automático mueve
    la pista de dos en dos píxeles, y con smooth el navegador intenta animar
-   cada uno de esos pasos contra el siguiente. Las flechas piden el suave por
-   su cuenta, que es donde sí se quiere.
+   cada uno de esos pasos contra el siguiente. Las flechas tampoco lo piden:
+   desde el 31 de diciembre de 2026 carrusel.js anima su paso con un
+   temporizador, porque el scroll suave del navegador se dejaba pisar en
+   silencio. El porqué completo está allá, en `correr()`.
 
    Sin `scroll-snap`: con fotos del ancho de la pista el imán era lo que las
    dejaba encuadradas, pero en una tira que corre pelearía con el avance y lo
@@ -89,11 +96,21 @@
   pointer-events:none;
 }
 
-/* ---- flechas: solo donde hay puntero ---- */
+/* ---- flechas ----
+   31 de diciembre de 2026: antes vivían dentro de un `@media (hover:hover)
+   and (pointer:fine)`, o sea que en un TELÉFONO no existían. El razonamiento
+   era que ahí se desliza con el dedo y las flechas sobran. Pero sobran solo
+   si uno ya sabe que se puede deslizar, y nada en la pantalla lo dice: la
+   tira corre sola y se lee como un video, no como algo que se toca.
+
+   Tony las pidió después de ver la portada en el teléfono: «que rote en
+   automático y tenga las flechas para poder también manualmente pasarlas».
+   Ahora salen siempre, un poco más chicas donde la pantalla es angosta para
+   no comerse la foto. */
 .carrusel-flecha{
   position:absolute; top:50%; transform:translateY(-50%);
-  display:none;
-  width:clamp(40px,3.4vw,50px); height:clamp(40px,3.4vw,50px);
+  display:flex; align-items:center; justify-content:center;
+  width:36px; height:36px;
   border-radius:50%;
   background:rgba(10,10,10,.5);
   border:1px solid var(--crr-line);
@@ -109,8 +126,19 @@
 .carrusel-flecha.sig{ right:clamp(10px,1.4vw,20px); }
 .carrusel-flecha svg{ width:40%; height:40%; margin:0 auto; stroke:currentColor; stroke-width:1.5; fill:none; }
 
-@media (hover:hover) and (pointer:fine){
-  .carrusel-flecha{ display:flex; align-items:center; justify-content:center; }
+/* En una pantalla angosta el círculo se queda en 36 px para no comerse la
+   foto, que mide 168. De tablet para arriba vuelve al tamaño de siempre. */
+@media (min-width:700px){
+  .carrusel-flecha{ width:clamp(40px,3.4vw,50px); height:clamp(40px,3.4vw,50px); }
+}
+
+/* Un dedo no acierta un blanco de 36 px: el área tocable se estira a 44 px
+   —el mínimo de las guías de accesibilidad— sin agrandar el círculo. */
+@media (hover:none){
+  .carrusel-flecha::after{
+    content:''; position:absolute; top:50%; left:50%;
+    width:44px; height:44px; transform:translate(-50%,-50%);
+  }
 }
 
 /* ---- puntos ----
