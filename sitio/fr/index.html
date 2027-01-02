@@ -764,6 +764,7 @@ footer{ background:var(--ink-2); border-top:1px solid var(--line-soft); padding-
 <script src="/assets/origen.js?v=1.7.9" defer></script>
 <link rel="stylesheet" href="/assets/carrusel.css?v=1.7.17">
 <script src="/assets/carrusel.js?v=1.7.17" defer></script>
+<script src="/assets/pixel.js?v=1" defer></script>
 </head>
 
 <body>
@@ -1701,6 +1702,8 @@ form.addEventListener("submit", async e=>{
     const data = await r.json().catch(()=>({}));
 
     if(r.ok && data.ok){
+      /* Se avisa antes de borrar el id: el pixel lo usa para no contar doble. */
+      document.dispatchEvent(new CustomEvent("humaya:lead", { detail: { id: bookingRequestId } }));
       bookingRequestId = null;
       bookingPayloadSignature = null;
       formMessage.dataset.i18n = "form.ok";
