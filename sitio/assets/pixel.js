@@ -17,7 +17,7 @@
 (function () {
   "use strict";
 
-  var PIXEL = "";
+  var PIXEL = "1333661472276680";
 
   if (!/^\d{10,20}$/.test(PIXEL)) return;
 
